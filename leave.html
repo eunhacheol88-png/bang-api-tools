@@ -24,7 +24,7 @@ body[data-font=suit]{--display:"SUIT Variable",var(--body)}
 .yr .dots i{width:10px;height:10px;border-radius:3px;background:var(--accent);opacity:.85}
 .yr .dots i.m{background:var(--sky)}
 .yr .n{text-align:right;font-family:var(--display);font-weight:800;font-size:22px}
-.yr .why{grid-column:2/-1;font-size:12.5px;color:var(--muted);margin-top:-4px}
+.yr .nt{grid-column:2/-1;font-size:12.5px;color:var(--muted);margin-top:-4px}
 .used{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:6px}
 .rule{font-size:13px;color:var(--muted);line-height:1.75;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 
@@ -111,7 +111,7 @@ function build(){
   $("#tl").innerHTML = rows.map(r=>{
     const isNow = r===cur, future = r.when>b;
     const n = r.days;
-    return `<div class="yr${isNow?" now":""}" style="${future?"opacity:.55":""}"><div class="when"><b>${esc(r.label)}</b>${K(r.when)}${future?" (예정)":""}</div><div class="dots">${Array.from({length:Math.ceil(n)},()=>`<i class="${r.m?"m":""}"></i>`).join("")}</div><div class="n">${n}일</div><div class="why">${esc(r.note)}</div></div>`;
+    return `<div class="yr${isNow?" now":""}" style="${future?"opacity:.55":""}"><div class="when"><b>${esc(r.label)}</b>${K(r.when)}${future?" (예정)":""}</div><div class="dots">${Array.from({length:Math.ceil(n)},()=>`<i class="${r.m?"m":""}"></i>`).join("")}</div><div class="n">${n}일</div><div class="nt">${esc(r.note)}</div></div>`;
   }).join("");
 }
 $("#mode").onclick=e=>{const x=e.target.closest("button");if(!x)return;mode=x.dataset.m;document.querySelectorAll("#mode button").forEach(y=>y.setAttribute("aria-pressed",y===x));build()};

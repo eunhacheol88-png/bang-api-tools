@@ -12,7 +12,7 @@
 body[data-font=maru]{--display:"MaruBuri",var(--body)}
 .qs{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
 .items{display:grid;gap:8px}
-.it{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) 70px minmax(0,1.2fr) 32px;gap:6px}
+.it{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.9fr) 58px minmax(96px,1.3fr) 28px;gap:6px}
 .it .in{min-height:38px;font-size:14.5px;padding:0 10px}
 .it .num{text-align:right;font-family:var(--mono)}
 .it .x{border:0;background:none;color:var(--faint);font-size:20px;border-radius:6px}
@@ -97,7 +97,7 @@ body[data-font=maru]{--display:"MaruBuri",var(--body)}
 
 const num = s => Number(String(s).replace(/[^\d.]/g,"")) || 0;
 const fmt = n => Math.round(n).toLocaleString("ko-KR");
-const today = new Date(); $("#date").value = today.toISOString().slice(0,10);
+const today = new Date(); $("#date").value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
 let items = store.get("quote-items", [["AI 업무 활용 교육","4시간",1,1200000],["실습 교재 제작","인쇄본",20,15000],["강의 진행 보조","1명",1,200000]]);
 let vat = "ex";
 const co = store.get("quote-company", {cName:"방서연 교육연구소",cCeo:"방서연",cNo:"000-00-00000",cTel:"010-0000-0000",cAddr:"서울특별시"});
