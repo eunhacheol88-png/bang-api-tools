@@ -260,7 +260,9 @@ list();calc();
    if(HOL[y]){HOL[y].sort((a,b)=>a[0].localeCompare(b[0])); MINY=Math.min(MINY,y); MAXY=Math.max(MAXY,y);}
   }catch(e){ if(!ok){ el.textContent='천문연 자료를 불러오지 못해 위 공휴일표로만 셉니다.'; return; } }
  }
- el.innerHTML=added.length?`천문연 자료에서 <b>${added.length}일</b>을 더 찾아 넣었습니다: ${added.slice(0,4).map(h=>esc(h.date.slice(5).replace('-','.')+' '+h.name)).join(', ')}${added.length>4?' 외':''}`:`천문연 자료와 맞춰 봤습니다. 빠진 공휴일이 없습니다.`;
+ const byY={}; added.forEach(h=>{const y=h.date.slice(0,4);byY[y]=(byY[y]||0)+1});
+ const parts=Object.entries(byY).map(([y,n])=>HOL[y]&&HOL[y].length===n?`${y}년 공휴일 ${n}일을 새로 받아 왔고`:`${y}년에 빠졌던 공휴일 ${n}일을 더했고`);
+ el.innerHTML=(parts.length?parts.join(', ')+' ':'')+`천문연 자료와 맞춰 봤습니다.`;
  el.style.color='var(--ok)';
  const yb=$('#yr'); if(yb){ yb.innerHTML=Object.keys(HOL).sort().map(y=>`<button type="button" data-y="${y}" aria-pressed="${+y===st.year}">${y}년</button>`).join(''); }
  list(); calc();
