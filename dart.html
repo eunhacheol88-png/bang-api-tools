@@ -53,6 +53,7 @@ body[data-font=maruburi]{--display:"MaruBuri",var(--body)}
 <main class="band" style="padding-top:0">
 <div class="wrap">
  <div class="panel lift rise d3">
+  <div class="seg" id="src" style="margin-bottom:14px"><button type="button" data-s="dart" aria-pressed="true">DART 원본 (Vercel 중계)</button><button type="button" data-s="fsc" aria-pressed="false">금융위원회 자료</button></div>
   <form class="srch" id="sf"><input class="in" id="q" placeholder="회사 이름 (예: 삼성전자, 카카오)" autocomplete="off"><button class="btn main" id="go">찾기</button></form>
   <div class="hits" id="hits"></div>
   <div class="msg" id="msg" role="status"></div>
@@ -70,7 +71,7 @@ body[data-font=maruburi]{--display:"MaruBuri",var(--body)}
   </div>
  </div>
 </section>
-<footer class="band foot"><div class="wrap">자료: 금융감독원 전자공시시스템 DART 오픈API. 재무는 사업보고서 주요계정(연결 우선)이고 금액은 억 원 단위로 반올림했습니다. 투자 판단이나 신용 평가는 원문과 전문가 의견을 함께 보세요.</div></footer>
+<footer class="band foot"><div class="wrap">자료: 금융감독원 전자공시시스템 DART 오픈API(Vercel 중계 서버 경유)와 금융위원회 기업기본정보.기업 재무정보(공공데이터포털). 재무는 사업보고서 주요계정(연결 우선)이고 금액은 억 원 단위로 반올림했습니다. 투자 판단이나 신용 평가는 원문과 전문가 의견을 함께 보세요.</div></footer>
 
 <script src="assets/api.js?v=3"></script>
 <script>
@@ -80,16 +81,37 @@ const CLS={Y:"유가증권시장",K:"코스닥",N:"코넥스",E:"비상장 (외�
 const amt=s=>{const n=Number(String(s||"").replace(/[^\d-]/g,""));return isNaN(n)?null:n};
 const eok=n=>n==null?"-":(Math.abs(n)>=1e12?(n/1e12).toFixed(1)+"조":Math.round(n/1e8).toLocaleString()+"억")+"원";
 const RISK=/감사의견|거절|한정|부도|회생|파산|상장폐지|관리종목|횡령|배임|소송|최대주주변경|영업정지|불성실/;
-let hits=[], cur="";
-$("#sf").onsubmit=async e=>{e.preventDefault();const q=$("#q").value.trim();if(!q)return;const b=$("#go");b.disabled=true;$("#msg").className="msg";$("#msg").innerHTML='<span class="busy"></span>금융감독원 DART에서 찾는 중 (처음 한 번은 조금 걸립니다)';
-  try{const d=await callApi("dart",{action:"search",q});hits=d.items;$("#hits").innerHTML=hits.map(h=>`<button type="button" data-c="${h.code}" aria-pressed="false">${esc(h.name)}${h.stock?`<small>${h.stock}</small>`:""}</button>`).join("");$("#msg").textContent=hits.length?"회사를 고르세요":"찾는 회사가 없습니다. DART에는 공시 의무가 있는 회사만 있습니다.";if(hits.length===1)open1(hits[0].code)}
+let hits=[], cur="", src=store.get("dart-src","dart");
+const RELAY="https://bang-dart-relay.vercel.app/api/dart";
+async function relay(body){let r;try{r=await fetch(RELAY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw new Error("Vercel 중계 서버에 연결하지 못했습니다")}const d=await r.json().catch(()=>({ok:false,message:"중계 서버 응답 오류 ("+r.status+")"}));if(!r.ok||d.ok===false)throw new Error(d.message||"오류 "+r.status);return d}
+const ask=(body)=>src==="dart"?relay(body):callApi("fsc-corp",body.action==="search"?body:{action:"fin",crno:body.code});
+function setSrc(){document.querySelectorAll("#src button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===src));store.set("dart-src",src);$("#hits").innerHTML="";$("#co").hidden=true;$("#msg").textContent=src==="dart"?"금감원 DART 원본: 개황, 재무, 최근 공시까지":"금융위원회 자료: 개황과 3년 재무 (공시 목록은 없음, 하루 한 번 갱신)"}
+$("#src").onclick=e=>{const b=e.target.closest("button");if(!b)return;src=b.dataset.s;setSrc();if($("#q").value.trim())$("#sf").requestSubmit()};
+setSrc();
+$("#sf").onsubmit=async e=>{e.preventDefault();const q=$("#q").value.trim();if(!q)return;const b=$("#go");b.disabled=true;$("#msg").className="msg";$("#msg").innerHTML=src==="dart"?'<span class="busy"></span>금융감독원 DART에서 찾는 중 (처음 한 번은 조금 걸립니다)':'<span class="busy"></span>금융위원회 자료에서 찾는 중';
+  try{const d=await ask({action:"search",q});hits=d.items.map(h=>({...h,code:h.code||h.crno}));$("#hits").innerHTML=hits.map(h=>`<button type="button" data-c="${h.code}" aria-pressed="false">${esc(h.name)}${h.stock?`<small>${h.stock}</small>`:h.crno?`<small>${esc((h.ceo||"").slice(0,8))}</small>`:""}</button>`).join("");$("#msg").textContent=hits.length?"회사를 고르세요":"찾는 회사가 없습니다. DART에는 공시 의무가 있는 회사만 있습니다.";if(hits.length===1)(src==="dart"?open1:openFsc)(hits[0].code)}
   catch(err){$("#msg").className="msg err";$("#msg").textContent="찾지 못했습니다: "+err.message}finally{b.disabled=false}};
-$("#hits").onclick=e=>{const b=e.target.closest("button");if(b)open1(b.dataset.c)};
+$("#hits").onclick=e=>{const b=e.target.closest("button");if(b)(src==="dart"?open1:openFsc)(b.dataset.c)};
+async function openFsc(crno){
+  cur=crno; document.querySelectorAll("#hits button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===crno));
+  const c=hits.find(h=>h.code===crno)||{};
+  $("#msg").className="msg"; $("#msg").innerHTML='<span class="busy"></span>3년 재무를 가져오는 중';
+  try{
+    const d=await callApi("fsc-corp",{action:"fin",crno}); if(cur!==crno) return;
+    const ys=d.years, last=ys[ys.length-1];
+    const fmtD=s=>String(s||"").replace(/(\d{4})(\d{2})(\d{2})/,"$1.$2.$3");
+    const card=`<section class="panel card rise"><span class="cls">${c.krx?"유가증권시장":c.kosdaq?"코스닥":"비상장 또는 기타"}</span><h2>${esc(c.name)}</h2><dl class="kv" style="grid-template-columns:auto 1fr"><dt>대표자</dt><dd style="text-align:left;font-family:var(--body)">${esc(c.ceo||"")}</dd><dt>설립일</dt><dd style="text-align:left">${esc(fmtD(c.est))}</dd><dt>업종</dt><dd style="text-align:left;font-family:var(--body)">${esc(c.ind||c.main||"")}</dd><dt>직원 수</dt><dd style="text-align:left">${esc(c.emp||"")}</dd><dt>주소</dt><dd style="text-align:left;font-family:var(--body)">${esc(c.addr||"")}</dd>${c.audit?`<dt>감사의견</dt><dd style="text-align:left;font-family:var(--body)">${esc(c.audit)}</dd>`:""}</dl></section>`;
+    const box=(lab,k,good=true)=>{const vals=ys.map(y=>amt(y[k])).filter(v=>v!=null);if(!vals.length)return `<div><span>${lab}</span><b>-</b></div>`;const a=vals[vals.length-1],p=vals.length>1?vals[vals.length-2]:null;const ch=p?((a-p)/Math.abs(p)*100):null;const mx=Math.max(...vals.map(Math.abs),1);return `<div><span>${lab}</span><b>${eok(a)}</b>${ch!=null?`<span class="${(ch>=0)===good?"up":"dn"}">전년보다 ${ch>=0?"+":""}${ch.toFixed(1)}%</span>`:""}<div class="spark">${vals.map(v=>`<i style="height:${Math.max(4,Math.abs(v)/mx*100)}%;${v<0?"background:var(--bad)":""}"></i>`).join("")}</div></div>`};
+    const dr=last&&last.debtRatio?Number(last.debtRatio):null;
+    const fin=ys.length?`<section class="panel rise d1"><h3 style="margin-bottom:12px">${last.year}년 요약 재무 <small class="note">(${esc(last.kind||"")}, ${ys.length}년 추이)</small></h3><div class="fin">${box("매출액","sales")}${box("영업이익","op")}${box("당기순이익","net")}${box("자산총계","assets")}${box("부채총계","debt",false)}${dr!=null?`<div><span>부채비율</span><b>${dr.toFixed(0)}%</b><span class="${dr<=200?"up":"dn"}">${dr<=100?"안정적":dr<=200?"보통":"높은 편"}</span></div>`:box("자본총계","equity")}</div></section>`:`<section class="panel note rise d1">최근 3년 재무 자료가 없습니다.</section>`;
+    $("#co").innerHTML=card+fin+`<section class="panel note rise d2" style="grid-column:1/-1">금융위원회 자료에는 공시 목록이 없습니다. 최근 공시는 위에서 [DART 원본]으로 바꿔 보세요.</section>`; $("#co").hidden=false; $("#msg").textContent="";
+  }catch(err){$("#msg").className="msg err";$("#msg").textContent="가져오지 못했습니다: "+err.message}
+}
 async function open1(code){
   cur=code; document.querySelectorAll("#hits button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===code));
   $("#msg").className="msg"; $("#msg").innerHTML='<span class="busy"></span>회사 정보와 재무, 공시를 가져오는 중';
   try{
-    const d=await callApi("dart",{action:"detail",code}); if(cur!==code) return;
+    const d=await relay({action:"detail",code}); if(cur!==code) return;
     const c=d.company, f=d.fin;
     const card=`<section class="panel card rise"><span class="cls">${CLS[c.cls]||"기타"}</span><h2>${esc(c.name)}</h2><dl class="kv" style="grid-template-columns:auto 1fr"><dt>대표자</dt><dd style="text-align:left;font-family:var(--body)">${esc(c.ceo)}</dd><dt>설립일</dt><dd style="text-align:left">${esc((c.est||"").replace(/(\d{4})(\d{2})(\d{2})/,"$1.$2.$3"))}</dd><dt>사업자번호</dt><dd style="text-align:left">${esc((c.bizno||"").replace(/(\d{3})(\d{2})(\d{5})/,"$1-$2-$3"))}</dd><dt>주소</dt><dd style="text-align:left;font-family:var(--body)">${esc(c.addr)}</dd>${c.home?`<dt>누리집</dt><dd style="text-align:left;font-family:var(--body)"><a href="${/^https?:/.test(c.home)?"":"https://"}${esc(c.home)}" target="_blank" rel="noopener">${esc(c.home)}</a></dd>`:""}</dl></section>`;
     const box=(k,lab,x,good=true)=>{if(!x)return `<div><span>${lab}</span><b>-</b></div>`;const a=amt(x.now),p=amt(x.prev),p2=amt(x.prev2);const ch=p?((a-p)/Math.abs(p)*100):null;const vals=[p2,p,a].filter(v=>v!=null);const mx=Math.max(...vals.map(Math.abs),1);return `<div><span>${lab}</span><b>${eok(a)}</b>${ch!=null?`<span class="${(ch>=0)===good?"up":"dn"}">전년보다 ${ch>=0?"+":""}${ch.toFixed(1)}%</span>`:""}<div class="spark">${vals.map(v=>`<i style="height:${Math.max(4,Math.abs(v)/mx*100)}%;${v<0?"background:var(--bad)":""}"></i>`).join("")}</div></div>`};
