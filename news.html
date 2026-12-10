@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>키워드 뉴스.트렌드</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+/* IDEA: 아침마다 오려 붙이는 신문 스크랩북 + 관심도 그래프 */
+.form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.form label{display:grid;gap:4px;font-size:13.5px;font-weight:700}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tabs{display:inline-flex;border-bottom:2px solid var(--line);margin:22px 0 14px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 18px;border:0;background:none;font-weight:700;color:var(--sub);margin-bottom:-2px;border-bottom:3px solid transparent}
+.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.news{display:grid;gap:0;border-top:1px solid var(--line)}
+.item{padding:14px 2px;border-bottom:1px solid var(--line);animation:in .35s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.item a{font-weight:700;font-size:16.5px;color:var(--ink);text-decoration:none;line-height:1.45}
+.item a:hover{text-decoration:underline}
+.item p{margin:4px 0 0;color:var(--sub);font-size:14.5px}
+.item .meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px;color:var(--sub)}
+.item .meta b{color:var(--blue);font-weight:700}
+.empty{padding:60px 16px;text-align:center;color:var(--sub);border:1.5px dashed var(--line);border-radius:6px}
+.fig{position:relative;height:360px;margin-top:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:10px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.trend-opt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+<header class="nav"><b>업무 도구 모음</b><nav><a href="index.html">처음</a><a href="biz.html">휴폐업 조회</a><a href="bid.html">입찰공고</a><a href="news.html" aria-current="page">뉴스.트렌드</a></nav></header>
+
+<section class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <h1>키워드 뉴스.트렌드</h1>
+  <p class="lead">우리 회사와 경쟁사 키워드를 저장해 두면 최신 뉴스와 블로그 글을 모아 보고, 검색 관심도를 그래프로 비교합니다.</p>
+ </div>
+</section>
+
+<main class="band">
+ <div class="wrap">
+  <div class="form">
+   <label>키워드 추가 (최대 5개)<input class="in" id="kwIn" placeholder="예: 우리 회사 이름, 경쟁사, 제품명"></label>
+   <button class="btn main" id="go" type="button">모아 보기</button>
+  </div>
+  <div class="kw" id="kws"></div>
+  <div class="tabs" id="tabs">
+   <button type="button" data-t="news" aria-pressed="true">뉴스</button>
+   <button type="button" data-t="blog" aria-pressed="false">블로그 후기</button>
+   <button type="button" data-t="trend" aria-pressed="false">관심도 비교</button>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+  <div id="out"><div class="empty">키워드를 넣고 [모아 보기]를 누르세요</div></div>
+ </div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI에게 물어보면 안 되는 이유</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>오늘 나온 기사를 모르거나 지어낼 수 있음</li><li>출처 링크가 틀릴 수 있음</li><li>매일 같은 질문을 다시 해야 함</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>네이버 검색 결과를 원문 링크 그대로</li><li>키워드가 저장되어 열기만 하면 됨</li><li>관심도 추이를 그래프로 비교</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">자료: 네이버 검색 API, 네이버 데이터랩 검색어트렌드(NAVER API HUB). 네이버 이용 조건에 따라 검색 결과는 원문 그대로 보여 주며 AI 요약에 쓰지 않습니다. 관심도는 기간 중 가장 많이 검색된 때를 100으로 둔 상대값입니다.</div></footer>
+
+<script src="assets/api.js"></script>
+<script>
+{
+let kws = store.get("news-keywords", ["바이브코딩","생성형 AI"]), tab="news", data={news:[],blog:[],trend:null}, pick="전체";
+const COLORS=["var(--blue)","#c2410c","#15803d","#7c3aed","#b45309"];
+const plain = html => { const d=new DOMParser().parseFromString(String(html||""),"text/html"); return d.body.textContent||""; };
+const when = s => { const d=new Date(s); if(isNaN(d)) { const m=/^(\d{4})(\d{2})(\d{2})$/.exec(s||""); return m?`${m[1]}.${m[2]}.${m[3]}`:""; } const h=Math.round((Date.now()-d)/36e5); return h<1?"방금":h<24?`${h}시간 전`:`${d.getMonth()+1}월 ${d.getDate()}일`; };
+const host = u => { try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return ""} };
+
+function drawKws(){
+  $("#kws").innerHTML = kws.map((k,i)=>`<span class="chip" aria-pressed="true" style="display:inline-flex;align-items:center">${esc(k)}<button type="button" data-x="${i}" aria-label="${esc(k)} 지우기" style="border:0;background:none;color:inherit;font-size:17px;padding:0 0 0 6px;min-height:30px">×</button></span>`).join("") || '<span class="note">키워드를 넣어 주세요</span>';
+}
+function addKw(){
+  for(const k of $("#kwIn").value.split(",").map(s=>s.trim()).filter(Boolean)) if(!kws.includes(k)&&kws.length<5) kws.push(k);
+  $("#kwIn").value=""; store.set("news-keywords",kws); drawKws();
+}
+function renderList(type){
+  const all=data[type]; if(!all.length){$("#out").innerHTML='<div class="empty">아직 가져온 글이 없습니다. [모아 보기]를 누르세요.</div>';return}
+  const list = all.filter(x=>pick==="전체"||x.kw===pick);
+  $("#out").innerHTML = `<div class="filters">${["전체",...kws].map(k=>`<button type="button" class="chip" data-p="${esc(k)}" aria-pressed="${k===pick}">${esc(k)} ${k==="전체"?all.length:all.filter(x=>x.kw===k).length}</button>`).join("")}</div>
+  <div class="news">${list.map((x,i)=>{const url=/^https:\/\//.test(x.originallink||"")?x.originallink:(/^https:\/\//.test(x.link||"")?x.link:"");
+   return `<div class="item" style="animation-delay:${Math.min(i,12)*30}ms">${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(plain(x.title))}</a>`:`<strong>${esc(plain(x.title))}</strong>`}<p>${esc(plain(x.description)).slice(0,160)}</p><div class="meta"><b>${esc(x.kw)}</b><span>${esc(type==="blog"?(x.bloggername||""):host(url))}</span><span>${esc(when(x.pubDate||x.postdate))}</span></div></div>`}).join("")}</div>`;
+}
+function renderTrend(){
+  const t=data.trend;
+  $("#out").innerHTML = `<div class="trend-opt"><span class="note">최근 1년, 월별 네이버 검색 관심도</span></div><div class="fig"><svg id="chart" role="img" aria-label="키워드별 검색 관심도 그래프"></svg></div><div class="legend" id="legend"></div>`;
+  if(!t||!t.results?.length){$("#chart").outerHTML='<div class="empty">아직 가져온 그래프가 없습니다. [모아 보기]를 누르세요.</div>';return}
+  $("#legend").innerHTML = t.results.map((r,i)=>`<span><i style="background:${COLORS[i]}"></i>${esc(r.title)}</span>`).join("");
+  const s=$("#chart"), draw=()=>{
+    const W=s.clientWidth,H=s.clientHeight,pl=36,pr=12,pt=12,pb=30; if(!W)return;
+    const xs=t.results[0].data.map(d=>d.period), n=xs.length;
+    const X=i=>pl+(W-pl-pr)*(n<2?0:i/(n-1)), Y=v=>pt+(H-pt-pb)*(1-v/100);
+    let g="";
+    for(const v of [0,50,100]) g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--sub)">${v}</text>`;
+    const step=Math.max(1,Math.ceil(n/(W<520?4:8)));
+    xs.forEach((p,i)=>{ if(i%step===0) g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--sub)">${esc(p.slice(2,7).replace("-","."))}</text>`; });
+    t.results.forEach((r,ri)=>{ const m=new Map(r.data.map(d=>[d.period,d.ratio])); g+=`<polyline fill="none" stroke="${COLORS[ri]}" stroke-width="2.5" stroke-linejoin="round" points="${xs.map((p,i)=>X(i)+","+Y(m.get(p)||0)).join(" ")}"/>`; });
+    s.innerHTML=g;
+  };
+  new ResizeObserver(draw).observe(s); draw();
+}
+function render(){ document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tab)); tab==="trend"?renderTrend():renderList(tab); }
+async function run(){
+  addKw(); if(!kws.length){$("#msg").className="msg err";$("#msg").textContent="키워드를 하나 이상 넣어 주세요.";return}
+  const b=$("#go"); b.disabled=true; b.innerHTML='<span class="busy"></span>네이버에서 모으는 중';
+  $("#msg").className="msg"; $("#msg").textContent=""; pick="전체";
+  const errs=[];
+  try{
+    for(const type of ["news","blog"]){
+      const out=[];
+      for(const k of kws){ try{ const d=await callApi("naver-search",{type,query:k,display:20,sort:"date"}); out.push(...(d.items||[]).map(x=>({...x,kw:k}))); }catch(e){errs.push(e.message)} }
+      out.sort((a,c)=>new Date(c.pubDate||(c.postdate||"").replace(/(\d{4})(\d{2})(\d{2})/,"$1-$2-$3"))-new Date(a.pubDate||(a.postdate||"").replace(/(\d{4})(\d{2})(\d{2})/,"$1-$2-$3")));
+      data[type]=out;
+    }
+    try{ data.trend=await callApi("naver-search",{type:"trend",keywords:kws,months:12}); }catch(e){ errs.push("관심도: "+e.message); }
+    render();
+    $("#msg").className=errs.length?"msg err":"msg";
+    $("#msg").textContent=errs.length?"일부를 가져오지 못했습니다: "+[...new Set(errs)].join(" / "):`${new Date().toLocaleString("ko-KR")} 기준`;
+  }finally{ b.disabled=false; b.textContent="모아 보기"; }
+}
+$("#go").onclick=run;
+$("#kwIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addKw()}});
+$("#kws").onclick=e=>{const x=e.target.closest("[data-x]");if(!x)return;kws.splice(+x.dataset.x,1);store.set("news-keywords",kws);drawKws()};
+$("#tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;render()};
+$("#out").addEventListener("click",e=>{const p=e.target.closest("[data-p]");if(!p)return;pick=p.dataset.p;render()});
+drawKws();
+}
+</script>
+</body>
+</html>

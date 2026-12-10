@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나라장터 입찰공고 알리미</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+/* IDEA: 게시판에 붙은 공고문 — 마감이 가까운 공고가 맨 위, 남은 날이 크게 */
+.form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.form label{display:grid;gap:4px;font-size:13.5px;font-weight:700}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.kw .chip{display:inline-flex;align-items:center;gap:6px}
+.kw .chip i{font-style:normal;color:var(--sub);font-size:16px}
+.list{display:grid;gap:12px;margin-top:6px}
+.bid{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;border:1px solid var(--line);border-radius:6px;padding:16px;animation:in .35s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dday{text-align:center;border-right:1px solid var(--line);padding-right:12px}
+.dday b{display:block;font-family:"Noto Serif KR",serif;font-size:30px;line-height:1}
+.dday span{font-size:12.5px;color:var(--sub)}
+.dday.soon b{color:var(--red)}
+.bid h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--sub)}
+.meta b{color:var(--ink);font-weight:600}
+.top-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 10px}
+.empty{padding:60px 16px;text-align:center;color:var(--sub);border:1.5px dashed var(--line);border-radius:6px}
+mark{background:var(--amber-soft);color:inherit;padding:0 2px;border-radius:2px}
+@media(max-width:760px){.form{grid-template-columns:1fr 1fr}.form label:first-child{grid-column:1/-1}.bid{grid-template-columns:72px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="nav"><b>업무 도구 모음</b><nav><a href="index.html">처음</a><a href="biz.html">휴폐업 조회</a><a href="bid.html" aria-current="page">입찰공고</a><a href="news.html">뉴스.트렌드</a></nav></header>
+
+<section class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <h1>나라장터 입찰공고 알리미</h1>
+  <p class="lead">우리 회사 키워드가 들어간 최근 공고만 모아서 마감이 가까운 순서로 보여 줍니다. 키워드는 이 브라우저에 저장되어 다음에 열면 그대로 있습니다.</p>
+ </div>
+</section>
+
+<main class="band">
+ <div class="wrap">
+  <div class="form">
+   <label>키워드 추가<input class="in" id="kwIn" placeholder="예: 교육, 홈페이지, 행사"></label>
+   <label>분야<select class="in" id="kind"><option value="servc">용역</option><option value="thng">물품</option><option value="cnstwk">공사</option></select></label>
+   <label>기간<select class="in" id="days"><option value="1">최근 1일</option><option value="3">최근 3일</option><option value="7" selected>최근 7일</option></select></label>
+   <button class="btn main" id="go" type="button">공고 찾기</button>
+  </div>
+  <div class="kw" id="kws"></div>
+  <div class="msg" id="msg" role="status"></div>
+  <div id="out"><div class="empty">키워드를 넣고 [공고 찾기]를 누르세요</div></div>
+ </div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI에게 물어보면 안 되는 이유</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>오늘 올라온 공고를 알 수 없음</li><li>있지도 않은 공고를 지어낼 수 있음</li><li>매일 같은 질문을 반복해야 함</li></ul></div>
+   <div><h3>이 알리미를 쓰면</h3><ul><li>조달청 자료를 그 자리에서 가져옴</li><li>우리 키워드가 저장되어 열기만 하면 됨</li><li>마감 임박 공고가 맨 위에</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">자료: 조달청 나라장터 입찰공고정보서비스(공공데이터포털). 조회 기간은 최근 7일까지입니다. 정확한 내용은 공고 원문에서 확인하세요.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/api.js"></script>
+<script>
+{
+let kws = store.get("bid-keywords", ["교육"]), items = [];
+const KIND = {servc:"용역", thng:"물품", cnstwk:"공사"};
+function drawKws(){
+  $("#kws").innerHTML = kws.map((k,i)=>`<span class="chip" aria-pressed="true">${esc(k)}<button type="button" data-x="${i}" aria-label="${esc(k)} 지우기" style="border:0;background:none;color:inherit;font-size:17px;padding:0 0 0 4px;min-height:30px">×</button></span>`).join("") || '<span class="note">키워드를 하나 이상 넣어 주세요</span>';
+}
+function addKw(){
+  const v = $("#kwIn").value.split(",").map(s=>s.trim()).filter(Boolean);
+  for(const k of v) if(!kws.includes(k) && kws.length<8) kws.push(k);
+  $("#kwIn").value=""; store.set("bid-keywords", kws); drawKws();
+}
+const parse = s => { const m=/(\d{4})-?(\d{2})-?(\d{2})[ T]?(\d{2})?:?(\d{2})?/.exec(s||""); return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)):null; };
+const won = v => { const n=Number(String(v).replace(/[^\d]/g,"")); return n? (n>=1e8? (n/1e8).toFixed(n%1e8?1:0)+"억 원" : Math.round(n/1e4).toLocaleString()+"만 원") : ""; };
+function hl(text){ let t=esc(text); for(const k of kws){ const e=esc(k).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); t=t.replace(new RegExp(e,"g"),m=>`<mark>${m}</mark>`);} return t; }
+function render(){
+  if(!items.length){$("#out").innerHTML='<div class="empty">조건에 맞는 공고가 없습니다. 기간을 늘리거나 키워드를 바꿔 보세요.</div>';return}
+  const now=new Date();
+  $("#out").innerHTML = `<div class="top-row"><strong>공고 ${items.length}건</strong><button class="btn" id="dl" type="button" style="min-height:38px">엑셀로 저장</button></div><div class="list">${items.map(b=>{
+    const c=parse(b.close), d=c?Math.ceil((c-now)/864e5):null;
+    return `<article class="bid"><div class="dday${d!==null&&d<=3?" soon":""}"><b>${d===null?"-":d<0?"마감":d===0?"오늘":"D-"+d}</b><span>${c?`${c.getMonth()+1}.${c.getDate()} 마감`:"마감일 없음"}</span></div>
+    <div><h3>${b.url&&/^https:\/\//.test(b.url)?`<a href="${esc(b.url)}" target="_blank" rel="noopener">${hl(b.name)}</a>`:hl(b.name)}</h3>
+    <div class="meta"><span>공고기관 <b>${esc(b.org)}</b></span>${b.demand&&b.demand!==b.org?`<span>수요기관 <b>${esc(b.demand)}</b></span>`:""}${won(b.price)?`<span>추정가격 <b>${won(b.price)}</b></span>`:""}<span>${esc(b.method||"")}</span><span>공고번호 ${esc(b.no)}-${esc(b.ord)}</span></div></div></article>`}).join("")}</div>`;
+}
+async function run(){
+  addKw();
+  if(!kws.length){$("#msg").className="msg err";$("#msg").textContent="키워드를 하나 이상 넣어 주세요.";return}
+  const b=$("#go"); b.disabled=true; b.innerHTML='<span class="busy"></span>조달청에 묻는 중';
+  $("#msg").className="msg"; $("#msg").textContent="";
+  try{
+    const kind=$("#kind").value, days=+$("#days").value, map=new Map(), errs=[];
+    for(const k of kws){
+      try{ const d=await callApi("bid-search",{kind,keyword:k,days}); for(const it of d.items||[]) map.set(it.no+"-"+it.ord, it); }
+      catch(e){ errs.push(`${k}: ${e.message}`); }
+    }
+    const now=new Date();
+    items=[...map.values()].sort((a,c)=>{const x=parse(a.close),y=parse(c.close);return (x&&x>now?x:Infinity)-(y&&y>now?y:Infinity)});
+    render();
+    $("#msg").className = errs.length?"msg err":"msg";
+    $("#msg").textContent = errs.length ? "일부 키워드를 가져오지 못했습니다. "+errs.join(" / ") : `${KIND[kind]} 분야 최근 ${days}일 공고입니다. ${new Date().toLocaleString("ko-KR")} 기준`;
+  }finally{ b.disabled=false; b.textContent="공고 찾기"; }
+}
+$("#go").onclick=run;
+$("#kwIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addKw()}});
+$("#kws").onclick=e=>{const x=e.target.closest("[data-x]");if(!x)return;kws.splice(+x.dataset.x,1);store.set("bid-keywords",kws);drawKws()};
+$("#out").addEventListener("click",e=>{ if(e.target.id!=="dl")return;
+  saveXlsx("입찰공고_"+new Date().toISOString().slice(0,10)+".xlsx",[["공고명","공고기관","수요기관","공고일시","마감일시","개찰일시","추정가격","계약방법","공고번호","링크"]].concat(items.map(b=>[b.name,b.org,b.demand,b.posted,b.close,b.open,b.price,b.method,b.no+"-"+b.ord,b.url])));
+});
+drawKws();
+}
+</script>
+</body>
+</html>
