@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주소록 일괄 정리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-neo.css">
+<link rel="stylesheet" href="assets/app.css?v=3">
+<style>
+
+body[data-font=nanumsquare]{--display:"NanumSquareNeo",var(--body)}
+textarea{min-height:240px}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 14px}
+.sum div{background:#fff;padding:14px 16px}
+.sum b{display:block;font-family:var(--display);font-weight:800;font-size:28px;margin-bottom:6px}
+.sum span{font-size:12px;color:var(--muted)}
+.sum .ok b{color:var(--ok)}.sum .warn b{color:var(--warn)}.sum .bad b{color:var(--bad)}
+td.o{color:var(--muted);font-size:13.5px;max-width:260px}
+td.n2{font-weight:600}
+td.n2 small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.prog{height:4px;background:var(--line);border-radius:9999px;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+
+</style>
+</head>
+<body data-font="nanumsquare" style="--accent:var(--orange)">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">주소록 일괄 정리</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero2">
+  <div>
+   <span class="eyebrow rise">행정안전부 도로명주소</span>
+   <h1 class="rise d1">주소록 일괄 정리</h1>
+   <p class="lead rise d2">띄어쓰기가 제각각인 고객 주소나 옛 지번 주소를 넣으면 표준 도로명 주소와 우편번호로 한 번에 바꿔 줍니다. 우편물 발송과 배송 전에 쓰세요.</p>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap split" style="grid-template-columns:minmax(0,4fr) minmax(0,8fr)">
+ <section class="panel lift rise d3">
+  <div class="f"><label for="raw">주소 목록 (한 줄에 하나, 최대 500개)</label><textarea id="raw" spellcheck="false"></textarea><span class="hint">띄어쓰기가 틀리거나 옛 지번 주소여도 됩니다</span></div>
+  <div class="btns"><button class="btn main" id="go" type="button">표준 주소로 바꾸기</button><label class="btn">엑셀에서 불러오기<input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></label><button class="btn" id="sample" type="button">예시 넣기</button></div>
+  <div class="prog" id="prog" hidden><i></i></div>
+  <div class="msg" id="msg" role="status"></div>
+ </section>
+ <section class="rise d3">
+  <div class="sum"><div class="ok"><b id="cOk">0</b><span>바로 찾음</span></div><div class="warn"><b id="cMany">0</b><span>후보 여러 개 (확인)</span></div><div class="bad"><b id="cNone">0</b><span>못 찾음</span></div><div><b id="cAll">0</b><span>전체</span></div></div>
+  <div class="tbl"><table><thead><tr><th>원래 주소</th><th>도로명 주소</th><th>우편번호</th><th>상태</th></tr></thead><tbody id="tb"><tr><td colspan="4" class="note">왼쪽에 주소를 넣고 [표준 주소로 바꾸기]를 누르세요</td></tr></tbody></table></div>
+  <div class="btns" style="margin-top:12px"><button class="btn" id="dl" type="button" disabled>엑셀로 저장</button><span class="note">상세주소(동, 호수)는 원래 주소에서 따로 확인하세요</span></div>
+ </section>
+</div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI에게 맡기면 안 되는 이유</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>고객 주소록이 외부 AI 회사로 나감</li><li>우편번호를 그럴듯하게 지어낼 수 있음</li><li>500줄을 한 번에 처리하기 어려움</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>정부 주소 DB에서 그 자리에서 찾음</li><li>찾지 못한 주소는 빨갛게 표시</li><li>결과를 엑셀로 바로 저장</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">자료: 행정안전부 도로명주소 검색 API(주소기반산업지원서비스). 이름, 전화번호 같은 다른 칸은 서버로 보내지 않고 주소 글자만 조회합니다.</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/api.js?v=3"></script>
+<script>
+{
+
+const SAMPLE=`서울 중구 세종대로 110
+서울시 강남구 테헤란로 152
+부산 해운대구 우동 1500
+경기도 성남시 분당구 불정로 6
+인천광역시 연수구 송도동 24-4
+대전 유성구 대학로 291
+세종특별자치시 한누리대로 2130
+서울 종로구 사직로 161
+제주시 첨단로 242
+없는동네 999번지`;
+let rows=[];
+const ST={ok:["바로 찾음","ok"],many:["후보 여러 개","warn"],none:["못 찾음","bad"],empty:["빈 줄","none"],error:["오류","bad"]};
+async function run(){
+  const list=$("#raw").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(!list.length){$("#msg").className="msg err";$("#msg").textContent="주소를 넣어 주세요";return}
+  if(list.length>500){$("#msg").className="msg err";$("#msg").textContent=`한 번에 500개까지 됩니다. 지금 ${list.length}개입니다.`;return}
+  const b=$("#go"); b.disabled=true; b.innerHTML='<span class="busy"></span>행정안전부에 묻는 중'; $("#prog").hidden=false; $("#msg").className="msg"; $("#msg").textContent="";
+  rows=list.map(o=>({o}));
+  try{
+    for(let i=0;i<list.length;i+=100){
+      const d=await callApi("juso-batch",{list:list.slice(i,i+100)});
+      d.data.forEach((x,k)=>Object.assign(rows[i+k],x));
+      $("#prog i").style.width=Math.min(100,(i+100)/list.length*100)+"%"; paint();
+    }
+    $("#msg").textContent="후보가 여러 개인 주소는 첫 번째 후보를 넣었으니 노란 줄을 확인하세요.";
+  }catch(e){ $("#msg").className="msg err"; $("#msg").textContent="바꾸지 못했습니다: "+e.message; }
+  finally{ b.disabled=false; b.textContent="표준 주소로 바꾸기"; setTimeout(()=>{$("#prog").hidden=true;$("#prog i").style.width="0"},800); }
+}
+function paint(){
+  const c=s=>rows.filter(r=>r.status===s).length;
+  $("#cOk").textContent=c("ok"); $("#cMany").textContent=c("many"); $("#cNone").textContent=c("none")+c("error"); $("#cAll").textContent=rows.length;
+  $("#tb").innerHTML=rows.map(r=>{const s=ST[r.status]||["대기","none"];return `<tr class="${s[1]==="bad"?"row-bad":s[1]==="warn"?"row-warn":""}"><td class="o">${esc(r.o)}</td><td class="n2">${r.road?esc(r.road)+(r.detail?" "+esc(r.detail):""):"-"}${r.jibun?`<small>${esc(r.jibun)}</small>`:""}</td><td class="num">${esc(r.zip||"")}</td><td><span class="tag ${s[1]}">${s[0]}${r.status==="many"?` ${r.total}`:""}</span></td></tr>`}).join("");
+  $("#dl").disabled=!rows.some(r=>r.road);
+}
+$("#go").onclick=run;
+$("#sample").onclick=()=>{$("#raw").value=SAMPLE};
+$("#file").onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const wb=XLSX.read(await fl.arrayBuffer(),{type:"array"});const a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false});const hd=(a[0]||[]).map(String);let col=hd.findIndex(h=>/주소|address/i.test(h));const start=col>=0?1:0;if(col<0)col=0;$("#raw").value=a.slice(start).map(r=>r[col]||"").filter(Boolean).join("\n");$("#msg").className="msg";$("#msg").textContent=`${fl.name}의 '${hd[col]||"첫 번째"}' 칸에서 주소를 읽었습니다. 파일은 서버에 올라가지 않고 주소 글자만 조회합니다.`}catch(err){$("#msg").className="msg err";$("#msg").textContent="파일을 열지 못했습니다"}e.target.value=""};
+$("#dl").onclick=()=>saveXlsx("주소_정리결과.xlsx",[["원래 주소","도로명 주소","지번 주소","우편번호","시도","시군구","상태"],...rows.map(r=>[r.o,(r.road||"")+(r.detail?" "+r.detail:""),r.jibun||"",r.zip||"",r.sido||"",r.sigungu||"",(ST[r.status]||[""])[0]])]);
+
+}
+</script>
+</body>
+</html>

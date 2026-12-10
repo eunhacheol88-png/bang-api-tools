@@ -14,25 +14,26 @@
 .hero h1{font-size:clamp(40px,6.4vw,68px);font-weight:800;letter-spacing:-.045em;line-height:1.04;max-width:12em}
 .hero h1 em{font-style:normal;color:var(--blue)}
 .hero .lead{font-size:clamp(17px,1.6vw,19px)}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.group{margin-top:clamp(20px,3vw,36px)}
+.gt{display:flex;align-items:baseline;gap:10px;font-size:22px;margin-bottom:14px}
+.gt small{font:500 13px var(--body);color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .card{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--ink);text-decoration:none;transition:box-shadow .25s,transform .25s,border-color .25s}
 .card:hover{text-decoration:none;box-shadow:var(--shadow);border-color:transparent;transform:translateY(-3px)}
-.sticker{position:relative;height:128px;background:var(--c);overflow:hidden}
-.sticker span{position:absolute;left:22px;bottom:-14px;font-size:92px;font-weight:800;line-height:1;color:rgba(255,255,255,.92);letter-spacing:-.05em}
-.sticker i{position:absolute;right:20px;top:18px;font:600 11px/1 var(--body);letter-spacing:.08em;color:rgba(255,255,255,.95);background:rgba(0,0,0,.16);padding:6px 9px;border-radius:9999px;font-style:normal}
-.body{display:flex;flex-direction:column;gap:10px;padding:22px 22px 20px;flex:1}
-.body h2{font-size:23px}
-.body p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
-.body .go{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:var(--blue)}
-.body .go small{font-weight:400;color:var(--faint);font-size:12.5px}
-.c1{--c:var(--teal)}.c1 h2,.c1 .sticker span{font-family:"NanumSquareNeo",var(--body)}
-.c2{--c:var(--orange)}.c2 h2,.c2 .sticker span{font-family:"Paperozi",var(--body)}
-.c3{--c:var(--night)}.c3 h2,.c3 .sticker span{font-family:"MaruBuri",var(--body)}
+.sticker{position:relative;height:92px;background:var(--c);overflow:hidden}
+.sticker span{position:absolute;left:18px;bottom:-12px;font-size:64px;font-weight:800;line-height:1;color:rgba(255,255,255,.92);letter-spacing:-.05em;white-space:nowrap}
+.sticker i{position:absolute;right:14px;top:14px;font:600 11px/1 var(--body);letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.18);padding:5px 8px;border-radius:9999px;font-style:normal}
+.body{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;flex:1}
+.body h3{font-size:18px}
+.body p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+.body .go{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600;color:var(--blue)}
+.k{font:600 11px/1 var(--body);padding:4px 8px;border-radius:9999px;background:var(--none-soft);color:var(--muted)}
+.k-API{background:#e8f2fc;color:#0b5cad}.k-규칙{background:#fdf1df;color:#8a4b00}.k-공유{background:#e7f6ea;color:#1a7f37}.k-보안{background:#e6f4f3;color:#1f6f6c}
 .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
 .flow div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:22px}
 .flow b{display:block;font-size:13px;letter-spacing:.08em;color:#9fb0ff;margin-bottom:10px}
 .flow p{margin:0;font-size:16px;line-height:1.55;color:#eef0ff}
-@media(max-width:860px){.cards,.flow{grid-template-columns:1fr}}
+@media(max-width:860px){.flow{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-font="pretendard">
@@ -42,15 +43,39 @@
  <div class="wrap">
   <span class="eyebrow rise">바이브코딩으로 만든 업무 도구</span>
   <h1 class="rise d1">AI 채팅으로는 <em>안 되는 일</em>을 하는 도구</h1>
-  <p class="lead rise d2">공공기관과 네이버의 실시간 자료를 그 자리에서 가져옵니다. API 키는 서버 금고에 숨겨 두어 화면 어디에도 보이지 않습니다.</p>
+  <p class="lead rise d2">공공기관 실시간 자료를 가져오거나, 정해진 규칙으로 늘 같은 답을 내거나, 팀이 함께 보는 도구 14가지입니다. API 키는 서버 금고에 숨겨 두어 화면 어디에도 보이지 않습니다.</p>
  </div>
 </section>
 
-<main class="band" style="padding-top:0">
- <div class="wrap cards">
-  <a class="card c1 rise d1" href="biz.html"><div class="sticker"><i>국세청</i><span>휴폐업</span></div><div class="body"><h2>거래처 휴폐업 일괄조회</h2><p>사업자번호 300개까지 한 번에. 폐업한 거래처를 맨 위에 보여 주고 엑셀로 저장합니다.</p><span class="go">열기 →<small>나눔스퀘어 네오</small></span></div></a>
-  <a class="card c2 rise d2" href="bid.html"><div class="sticker"><i>조달청</i><span>D-3</span></div><div class="body"><h2>나라장터 입찰공고 알리미</h2><p>우리 키워드가 들어간 공고만 모아 마감이 가까운 순서로 보여 줍니다.</p><span class="go">열기 →<small>페이퍼로지</small></span></div></a>
-  <a class="card c3 rise d3" href="news.html"><div class="sticker"><i>네이버</i><span>오늘자</span></div><div class="body"><h2>키워드 뉴스.트렌드</h2><p>회사와 경쟁사 뉴스, 블로그 후기, 검색 관심도 그래프를 한 화면에서 봅니다.</p><span class="go">열기 →<small>마루 부리</small></span></div></a>
+<main class="band" style="padding-top:0" id="tools">
+ <div class="wrap group">
+  <h2 class="gt">영업.재무<small>5개</small></h2>
+  <div class="cards">
+   <a class="card rise d0" href="biz.html" style="--c:var(--teal)"><div class="sticker"><i>국세청</i><span>휴폐업</span></div><div class="body"><h3>거래처 휴폐업 일괄조회</h3><p>사업자번호 300개를 한 번에. 폐업한 거래처를 맨 위에.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
+   <a class="card rise d1" href="dart.html" style="--c:var(--night)"><div class="sticker"><i>금감원 DART</i><span>재무</span></div><div class="body"><h3>거래처 공시.재무 조회</h3><p>매출, 이익, 부채비율과 최근 공시를 한 화면에.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
+   <a class="card rise d2" href="bid.html" style="--c:var(--orange)"><div class="sticker"><i>조달청</i><span>D-3</span></div><div class="body"><h3>나라장터 입찰공고 알리미</h3><p>우리 키워드 공고만 마감 가까운 순서로.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
+   <a class="card rise d3" href="fx.html" style="--c:var(--purple)"><div class="sticker"><i>수출입은행</i><span>$→₩</span></div><div class="body"><h3>해외 결제 원화 환산</h3><p>날짜별 고시 환율로 영수증을 한 번에 원화로.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
+   <a class="card rise d3" href="quote.html" style="--c:var(--brown)"><div class="sticker"><i>계산 규칙</i><span>견적</span></div><div class="body"><h3>견적서 자동 작성</h3><p>품목만 넣으면 부가세와 한글 금액까지.</p><span class="go">열기 →<small class="k k-규칙">규칙</small></span></div></a>
+  </div>
+ </div>
+ <div class="wrap group">
+  <h2 class="gt">인사.총무<small>4개</small></h2>
+  <div class="cards">
+   <a class="card rise d0" href="leave.html" style="--c:var(--teal)"><div class="sticker"><i>근로기준법</i><span>연차</span></div><div class="body"><h3>연차 계산기</h3><p>입사일만 넣으면 연도별 연차가 표로.</p><span class="go">열기 →<small class="k k-규칙">규칙</small></span></div></a>
+   <a class="card rise d1" href="pay.html" style="--c:var(--blue)"><div class="sticker"><i>2026 요율</i><span>실수령</span></div><div class="body"><h3>실수령액 계산기</h3><p>4대보험과 소득세를 빼고 통장에 들어오는 돈.</p><span class="go">열기 →<small class="k k-규칙">규칙</small></span></div></a>
+   <a class="card rise d2" href="booking.html" style="--c:var(--green)"><div class="sticker"><i>팀 공유</i><span>예약</span></div><div class="body"><h3>회의실.비품 예약판</h3><p>같은 링크를 연 모두가 보는 예약판. 겹치면 막음.</p><span class="go">열기 →<small class="k k-공유">공유</small></span></div></a>
+   <a class="card rise d3" href="https://claude.ai/artifact/97f7caEffD2fCVWLokpTEy" target="_blank" rel="noopener" style="--c:var(--blue)"><div class="sticker"><i>팀 공유 + AI</i><span>할 일</span></div><div class="body"><h3>회의 할 일 추적판</h3><p>회의 메모에서 할 일을 뽑아 팀 보드에. Claude 앱에서 열림.</p><span class="go">열기 →<small class="k k-공유">공유</small></span></div></a>
+  </div>
+ </div>
+ <div class="wrap group">
+  <h2 class="gt">공통 업무<small>5개</small></h2>
+  <div class="cards">
+   <a class="card rise d0" href="mask.html" style="--c:var(--teal)"><div class="sticker"><i>내 컴퓨터 안</i><span>가림</span></div><div class="body"><h3>개인정보 가림 도구</h3><p>엑셀 속 주민번호, 전화번호를 찾아 가림. 파일이 밖으로 안 나감.</p><span class="go">열기 →<small class="k k-보안">보안</small></span></div></a>
+   <a class="card rise d1" href="addr.html" style="--c:var(--orange)"><div class="sticker"><i>행정안전부</i><span>주소</span></div><div class="body"><h3>주소록 일괄 정리</h3><p>제각각인 주소를 표준 도로명 주소와 우편번호로.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
+   <a class="card rise d2" href="bizday.html" style="--c:var(--orange)"><div class="sticker"><i>관공서 공휴일</i><span>D+10</span></div><div class="body"><h3>영업일 계산기</h3><p>주말, 공휴일, 회사 휴무일을 빼고 마감일 계산.</p><span class="go">열기 →<small class="k k-규칙">규칙</small></span></div></a>
+   <a class="card rise d3" href="news.html" style="--c:var(--night)"><div class="sticker"><i>네이버</i><span>뉴스</span></div><div class="body"><h3>키워드 뉴스.트렌드</h3><p>회사와 경쟁사 뉴스, 블로그 후기, 검색 관심도.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
+   <a class="card rise d3" href="air.html" style="--c:var(--sky)"><div class="sticker"><i>에어코리아</i><span>PM2.5</span></div><div class="body"><h3>현장 대기질 알림</h3><p>가까운 측정소 수치로 야외 작업 판단.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
+  </div>
  </div>
 </main>
 

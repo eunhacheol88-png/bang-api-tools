@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>현장 대기질 알림</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<link rel="stylesheet" href="assets/app.css?v=3">
+<style>
+
+body[data-font=gmarket]{--display:"GmarketSans",var(--body)}
+@font-face{font-family:'GmarketSans';src:url('https://cdn.jsdelivr.net/npm/@noonnu/gmarket-sans-medium@0.1.0/fonts/gmarketsansmedium-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+h1,h2{font-weight:500!important}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.top3{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:stretch;margin-top:16px}
+.verdict{border-radius:16px;padding:28px;color:#fff;position:relative;overflow:hidden;min-height:260px;display:flex;flex-direction:column;justify-content:space-between;transition:background .4s}
+.verdict .st{font-size:14px;opacity:.85}
+.verdict .v{font-family:var(--display);font-size:clamp(34px,4.4vw,52px);line-height:1.1;margin:10px 0}
+.verdict ul{margin:0;padding-left:1.1em;font-size:15px;line-height:1.7}
+.verdict .nums{display:flex;gap:22px;margin-top:16px;font-size:13px;opacity:.9}
+.verdict .nums b{display:block;font-family:var(--display);font-size:26px;font-weight:500}
+.g1{background:#1a7fd4}.g2{background:#1a9b5b}.g3{background:#e08a00}.g4{background:#c4281c}.g0{background:#8a8580}
+.list{max-height:420px}
+tr.sel td{background:#eef5fd!important}
+tr{cursor:pointer}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:10px}
+@media(max-width:860px){.top3{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body data-font="gmarket" style="--accent:var(--sky)">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">현장 대기질 알림</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero2">
+  <div>
+   <span class="eyebrow rise">에어코리아 실시간 측정</span>
+   <h1 class="rise d1">현장 대기질 알림</h1>
+   <p class="lead rise d2">우리 현장과 가까운 측정소를 고르면 지금 미세먼지, 초미세먼지, 오존을 보고 야외 작업을 해도 되는지 바로 알려 줍니다.</p>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+ <div class="panel lift rise d3"><div class="f" style="margin:0"><span>지역</span><div class="pick" id="pick"></div></div></div>
+ <div class="msg" id="msg" role="status"></div>
+ <div class="top3" id="out" hidden>
+  <div class="verdict g0" id="vd"></div>
+  <div><div class="tbl list"><table><thead><tr><th>측정소</th><th>미세먼지</th><th>초미세먼지</th><th>오존</th><th>판정</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="legend2"><span><i class="dot" style="background:#1a7fd4"></i>좋음</span><span><i class="dot" style="background:#1a9b5b"></i>보통</span><span><i class="dot" style="background:#e08a00"></i>나쁨</span><span><i class="dot" style="background:#c4281c"></i>매우 나쁨</span><span id="time"></span></div></div>
+ </div>
+</div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI에게 물어보면 안 되는 이유</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>지금 이 순간의 측정값을 모름</li><li>동네마다 다른 수치를 구분하지 못함</li><li>판정 기준이 물을 때마다 달라짐</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>환경공단 측정값을 그 자리에서 가져옴</li><li>현장과 가까운 측정소를 저장</li><li>등급 기준이 늘 같아 안전 지시 근거로 씀</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">자료: 한국환경공단 에어코리아 대기오염정보(공공데이터포털). 등급은 환경부 대기질 예보 기준(미세먼지 30/80/150, 초미세먼지 15/35/75)을 따랐고, 측정값은 확정 전 실시간 자료라 바뀔 수 있습니다. 작업 지시는 회사 안전 기준을 함께 보세요.</div></footer>
+
+<script src="assets/api.js?v=3"></script>
+<script>
+{
+
+const SIDO=["서울","경기","인천","강원","충북","충남","대전","세종","전북","전남","광주","경북","경남","대구","울산","부산","제주"];
+let sido=store.get("air-sido","서울"), station=store.get("air-station",""), items=[];
+const g10=v=>v<0?0:v<=30?1:v<=80?2:v<=150?3:4, g25=v=>v<0?0:v<=15?1:v<=35?2:v<=75?3:4, gO3=v=>v<0?0:v<=.03?1:v<=.09?2:v<=.15?3:4;
+const NAME=["정보 없음","좋음","보통","나쁨","매우 나쁨"], COL=["#8a8580","#1a7fd4","#1a9b5b","#e08a00","#c4281c"];
+const n=v=>{const x=parseFloat(v);return isNaN(x)?-1:x};
+function grade(o){return Math.max(g10(n(o.pm10)),g25(n(o.pm25)),gO3(n(o.o3)))}
+const ACT={
+ 0:["측정값이 없어 판단할 수 없습니다",["가까운 다른 측정소를 골라 보세요"]],
+ 1:["야외 작업 해도 됩니다",["평소대로 작업","실내 환기 권장"]],
+ 2:["야외 작업 해도 됩니다",["민감한 사람은 오래 하는 작업 조절","작업 중간 물 마시기"]],
+ 3:["야외 작업은 줄이세요",["보건용 마스크(KF80 이상) 착용","무리한 작업 피하고 휴식 늘리기","호흡기 질환자는 실내 작업으로"]],
+ 4:["야외 작업을 미루세요",["꼭 해야 하면 KF94 마스크 착용","작업 시간 줄이고 자주 쉬기","실내 작업으로 바꾸기 검토"]],
+};
+function pick(){ $("#pick").innerHTML=SIDO.map(s=>`<button type="button" class="chip" data-s="${s}" aria-pressed="${s===sido}">${s}</button>`).join(""); }
+function paint(){
+  const sel=items.find(o=>o.station===station)||items.find(o=>grade(o)>0)||items[0]; if(!sel) return; station=sel.station;
+  const g=grade(sel), [t,todo]=ACT[g];
+  $("#vd").className="verdict g"+g;
+  $("#vd").innerHTML=`<div><div class="st">${esc(sido)} ${esc(sel.station)} 측정소 / ${esc(sel.time||"")}</div><div class="v">${t}</div><ul>${todo.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="nums"><div><b>${esc(sel.pm10)}</b>미세먼지 ㎍/㎥</div><div><b>${esc(sel.pm25)}</b>초미세먼지 ㎍/㎥</div><div><b>${esc(sel.o3)}</b>오존 ppm</div></div>`;
+  $("#tb").innerHTML=items.map(o=>{const gg=grade(o);return `<tr data-st="${esc(o.station)}" class="${o.station===station?"sel":""}"><td>${esc(o.station)}</td><td class="num">${esc(o.pm10)}</td><td class="num">${esc(o.pm25)}</td><td class="num">${esc(o.o3)}</td><td><span class="dot" style="background:${COL[gg]}"></span>${NAME[gg]}</td></tr>`}).join("");
+  $("#time").textContent=sel.time?`${sel.time} 측정`:"";
+  store.set("air-station",station);
+}
+async function load(){
+  $("#msg").className="msg"; $("#msg").innerHTML='<span class="busy"></span>에어코리아에서 가져오는 중'; 
+  try{ const d=await callApi("air-quality",{sido}); items=d.items.filter(o=>o.station); $("#out").hidden=false; $("#msg").textContent=`${sido} 측정소 ${items.length}곳. 표에서 우리 현장과 가까운 측정소를 고르세요.`; paint(); }
+  catch(e){ $("#out").hidden=true; $("#msg").className="msg err"; $("#msg").textContent="가져오지 못했습니다: "+e.message; }
+}
+$("#pick").onclick=e=>{const b=e.target.closest("button");if(!b)return;sido=b.dataset.s;store.set("air-sido",sido);station="";pick();load()};
+$("#tb").onclick=e=>{const r=e.target.closest("tr");if(!r)return;station=r.dataset.st;paint()};
+pick(); load();
+
+}
+</script>
+</body>
+</html>

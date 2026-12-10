@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연차 계산기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/variable/woff2/SUIT-Variable.css">
+<link rel="stylesheet" href="assets/app.css?v=3">
+<style>
+
+body[data-font=suit]{--display:"SUIT Variable",var(--body)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.sum div{background:#fff;padding:18px}
+.sum b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(30px,3.4vw,40px);letter-spacing:-.03em;line-height:1;margin-bottom:8px}
+.sum span{font-size:12.5px;color:var(--muted)}
+.sum .hl b{color:var(--accent)}
+.tl{display:grid;gap:8px}
+.yr{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.yr.now{border-color:var(--accent);box-shadow:0 0 0 3px #e6f4f3}
+.yr .when{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.yr .when b{display:block;color:var(--ink);font-family:var(--body);font-size:14px;margin-bottom:2px}
+.yr .dots{display:flex;flex-wrap:wrap;gap:3px}
+.yr .dots i{width:10px;height:10px;border-radius:3px;background:var(--accent);opacity:.85}
+.yr .dots i.m{background:var(--sky)}
+.yr .n{text-align:right;font-family:var(--display);font-weight:800;font-size:22px}
+.yr .why{grid-column:2/-1;font-size:12.5px;color:var(--muted);margin-top:-4px}
+.used{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:6px}
+.rule{font-size:13px;color:var(--muted);line-height:1.75;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+
+</style>
+</head>
+<body data-font="suit" style="--accent:var(--teal)">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">연차 계산기</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero2">
+  <div>
+   <span class="eyebrow rise">근로기준법 제60조 기준</span>
+   <h1 class="rise d1">연차 계산기</h1>
+   <p class="lead rise d2">입사일만 넣으면 언제 연차가 몇 일 생기는지 연도별로 보여 줍니다. 입사일 기준과 회계연도 기준 모두 됩니다.</p>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap split">
+ <section class="panel lift rise d3">
+  <div class="f"><label for="join">입사일</label><input class="in" type="date" id="join"></div>
+  <div class="f"><label for="base">기준일 (오늘 또는 퇴사 예정일)</label><input class="in" type="date" id="base"></div>
+  <div class="f"><span>연차 계산 방식</span><div class="seg" id="mode"><button type="button" data-m="join" aria-pressed="true">입사일 기준</button><button type="button" data-m="fy" aria-pressed="false">회계연도 (1월 1일) 기준</button></div><span class="hint">회사 취업규칙에 적힌 방식을 고르세요</span></div>
+  <div class="f"><label for="used">올해 이미 쓴 연차 (일)</label><input class="in" id="used" type="number" min="0" step="0.5" value="0"></div>
+  <div class="rule"><b>근로기준법 제60조</b><br>1년 미만 근무: 한 달 개근마다 1일 (최대 11일)<br>1년 이상 80% 이상 출근: 15일<br>3년 이상: 2년마다 1일씩 늘어 최대 25일<br>회계연도 기준이면 입사 다음 해 1월 1일에 근무한 날만큼 비례해서 줍니다</div>
+ </section>
+ <section class="rise d3">
+  <div class="sum"><div class="hl"><b id="sNow">0</b><span>지금 남은 연차</span></div><div><b id="sGive">0</b><span>올해 생긴 연차</span></div><div><b id="sYear">0</b><span>근속 연수</span></div></div>
+  <div class="tl" id="tl"></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" id="dl" type="button">엑셀로 저장</button><span class="note" id="msg"></span></div>
+ </section>
+</div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI에게 물어보면 안 되는 이유</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>1년 미만 월차와 비례 계산을 자주 틀림</li><li>물을 때마다 답이 달라 근거로 쓰기 어려움</li><li>직원 수십 명을 하나씩 물어야 함</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>법 조항대로 계산해 늘 같은 답</li><li>입사일 기준과 회계연도 기준을 바로 비교</li><li>연도별 표를 엑셀로 저장</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">근로기준법 제60조를 바탕으로 한 계산입니다. 출근율 80% 미만, 육아휴직 등 특수한 경우와 회사 취업규칙은 반영하지 않으니 인사 담당자 확인이 필요합니다.</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/api.js?v=3"></script>
+<script>
+{
+
+const D = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const S = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const K = d => `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
+const addM = (d,n) => { const x=new Date(d.getFullYear(), d.getMonth()+n, d.getDate()); if(x.getDate()!==d.getDate()) x.setDate(0); return x; };
+const addY = (d,n) => addM(d,12*n);
+const yearly = y => y<1?0:Math.min(25, 15 + Math.floor((y-1)/2));   // 근속 y년 차가 끝났을 때 생기는 일수
+let mode = "join", rows = [];
+const today = new Date(); today.setHours(0,0,0,0);
+$("#base").value = S(today); $("#join").value = S(addM(today,-26));
+function build(){
+  const j = D($("#join").value), b = D($("#base").value);
+  rows = [];
+  if(isNaN(j)||isNaN(b)||b<j){ $("#tl").innerHTML='<div class="panel note">입사일과 기준일을 확인해 주세요</div>'; return; }
+  // 1년 미만: 매달 1일 (최대 11)
+  const monthly=[]; for(let i=1;i<=11;i++){ const d=addM(j,i); if(d>=addY(j,1)) break; monthly.push(d); }
+  if(mode==="join"){
+    rows.push({when:j, label:"입사 첫해", days:monthly.filter(d=>d<=b).length, cap:11, m:true, note:"한 달 개근마다 1일씩 생기고, 생긴 날부터 1년 안에 써야 합니다", from:j, to:addY(j,1)});
+    for(let y=1; y<=40; y++){ const d=addY(j,y); if(d>addY(b,1)) break; rows.push({when:d, label:`${y}년 근무 뒤`, days:yearly(y), note: y>=3?`3년 이상이라 ${yearly(y)-15}일 더해짐`:"80% 이상 출근하면 15일", from:d, to:addY(j,y+1)}); }
+  }else{
+    const fy1 = new Date(j.getFullYear()+1,0,1);
+    rows.push({when:j, label:"입사 첫해", days:monthly.filter(d=>d<=b).length, cap:11, m:true, note:"한 달 개근마다 1일씩 생김", from:j, to:addY(j,1)});
+    const worked = (fy1 - j)/864e5, ratio = Math.min(1, worked/365);
+    const prorate = Math.round(15*ratio*2)/2;
+    if(fy1<=addY(b,1)) rows.push({when:fy1, label:`${fy1.getFullYear()}년 1월 1일`, days:prorate, note:`첫해 근무 ${Math.round(worked)}일만큼 비례 (15일 × ${Math.round(ratio*100)}%)`, from:fy1, to:new Date(fy1.getFullYear()+1,0,1)});
+    for(let k=1;k<=40;k++){ const d=new Date(fy1.getFullYear()+k,0,1); if(d>addY(b,1)) break; const y=k; rows.push({when:d, label:`${d.getFullYear()}년 1월 1일`, days:yearly(y), note:y>=3?`회계연도 ${y}년 차라 ${yearly(y)-15}일 더해짐`:"80% 이상 출근하면 15일", from:d, to:new Date(d.getFullYear()+1,0,1)}); }
+  }
+  const cur = rows.filter(r=>r.when<=b).pop();
+  const curGive = mode==="join"&&cur===rows[0] ? cur.days : (cur?cur.days:0) + (mode==="fy"&&rows[0].to>b&&cur!==rows[0]?rows[0].days:0);
+  const used = Number($("#used").value)||0;
+  const yrs = ((b-j)/864e5/365.2425);
+  $("#sNow").textContent = Math.max(0, curGive-used).toString();
+  $("#sGive").textContent = curGive.toString();
+  $("#sYear").textContent = yrs<1? `${Math.floor(yrs*12)}개월` : `${Math.floor(yrs)}년`;
+  $("#tl").innerHTML = rows.map(r=>{
+    const isNow = r===cur, future = r.when>b;
+    const n = r.days;
+    return `<div class="yr${isNow?" now":""}" style="${future?"opacity:.55":""}"><div class="when"><b>${esc(r.label)}</b>${K(r.when)}${future?" (예정)":""}</div><div class="dots">${Array.from({length:Math.ceil(n)},()=>`<i class="${r.m?"m":""}"></i>`).join("")}</div><div class="n">${n}일</div><div class="why">${esc(r.note)}</div></div>`;
+  }).join("");
+}
+$("#mode").onclick=e=>{const x=e.target.closest("button");if(!x)return;mode=x.dataset.m;document.querySelectorAll("#mode button").forEach(y=>y.setAttribute("aria-pressed",y===x));build()};
+["#join","#base","#used"].forEach(s=>$(s).addEventListener("input",build));
+$("#dl").onclick=()=>saveXlsx("연차_계산.xlsx",[["생기는 날","구분","연차(일)","설명"],...rows.map(r=>[K(r.when),r.label,r.days,r.note])]);
+build();
+
+}
+</script>
+</body>
+</html>

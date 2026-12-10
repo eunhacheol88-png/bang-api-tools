@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회의실.비품 예약판</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css">
+<link rel="stylesheet" href="assets/app.css?v=3">
+<style>
+
+body[data-font=wanted]{--display:"Wanted Sans Variable",var(--body)}
+.bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.day{display:flex;align-items:center;gap:6px}
+.day .btn{min-width:40px;padding:0 10px}
+.day b{font-family:var(--display);font-size:20px;min-width:9em;text-align:center}
+.grid{position:relative;display:grid;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}
+.gh{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid var(--line);padding:10px 8px;font-size:13px;font-weight:600;text-align:center}
+.gh small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.tm{font-family:var(--mono);font-size:11px;color:var(--faint);text-align:right;padding:0 8px;transform:translateY(-7px)}
+.cell{border-left:1px solid var(--line);border-top:1px dashed #efedeb;height:26px;cursor:pointer}
+.cell.h{border-top:1px solid var(--line)}
+.cell:hover{background:#f3f8fe}
+.cell.past{background:repeating-linear-gradient(45deg,#faf9f8,#faf9f8 6px,#f4f3f1 6px,#f4f3f1 12px);cursor:not-allowed}
+.bk{position:absolute;z-index:2;border-radius:8px;padding:6px 8px;font-size:12.5px;line-height:1.35;overflow:hidden;cursor:pointer;border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 2px rgba(0,0,0,.06);animation:pop .25s ease-out both}
+.bk b{display:block;font-size:13px}
+.bk span{color:rgba(0,0,0,.6)}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.now{position:absolute;left:56px;right:0;height:2px;background:var(--bad);z-index:4}
+.now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--bad)}
+dialog{border:0;border-radius:14px;padding:0;width:min(420px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(15,15,15,.45)}
+dialog form{padding:24px}
+dialog h3{margin:0 0 4px;font-size:20px}
+dialog .sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.team{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.team code{background:var(--paper);border:1px solid var(--line);padding:3px 8px;border-radius:6px;color:var(--ink)}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);background:#fff;border:1px solid var(--line);padding:4px 10px;border-radius:9999px}
+.live i{width:7px;height:7px;border-radius:50%;background:#1aae39;box-shadow:0 0 0 3px #e7f6ea}
+
+</style>
+</head>
+<body data-font="wanted" style="--accent:var(--green)">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">회의실.비품 예약판</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero2">
+  <div>
+   <span class="eyebrow rise">총무. 팀이 함께 쓰는 예약판</span>
+   <h1 class="rise d1">회의실.비품 예약판</h1>
+   <p class="lead rise d2">빈칸을 눌러 예약하면 같은 링크를 연 모든 사람 화면에 바로 보입니다. 겹치는 시간은 서버가 막아 줍니다.</p>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap rise d3">
+ <div class="bar2">
+  <div class="day"><button class="btn" id="prev" type="button" aria-label="전날">‹</button><b id="dayL"></b><button class="btn" id="next" type="button" aria-label="다음날">›</button><button class="btn" id="today" type="button">오늘</button></div>
+  <div class="btns"><span class="live" id="live"><i></i>실시간 공유 중</span><span class="team">팀 코드 <code id="teamL"></code></span></div>
+ </div>
+ <div class="grid" id="grid"></div>
+ <div class="msg" id="msg" role="status"></div>
+</div>
+<dialog id="dlg"><form method="dialog" id="fm">
+ <h3 id="dT">예약하기</h3><p class="sub" id="dS"></p>
+ <div class="f"><label for="who">예약자</label><input class="in" id="who" maxlength="30" required placeholder="이름 또는 팀"></div>
+ <div class="f"><label for="pur">용도</label><input class="in" id="pur" maxlength="80" placeholder="예: 주간 회의"></div>
+ <div class="row2"><div class="f"><label for="len">사용 시간</label><select class="in" id="len"><option value="30">30분</option><option value="60" selected>1시간</option><option value="90">1시간 30분</option><option value="120">2시간</option><option value="180">3시간</option></select></div>
+ <div class="f"><label for="pin">취소 비밀번호</label><input class="in" id="pin" inputmode="numeric" maxlength="4" pattern="\d{4}" required placeholder="숫자 4자리"></div></div>
+ <div class="msg" id="dMsg"></div>
+ <div class="btns" style="justify-content:flex-end;margin-top:8px"><button class="btn" value="cancel" formnovalidate>닫기</button><button class="btn main" id="ok" value="ok">예약</button></div>
+</form></dialog>
+<dialog id="dlg2"><form method="dialog" id="fm2">
+ <h3 id="vT"></h3><p class="sub" id="vS"></p>
+ <div class="f"><label for="pin2">예약할 때 정한 비밀번호</label><input class="in" id="pin2" inputmode="numeric" maxlength="4" placeholder="숫자 4자리"></div>
+ <div class="msg" id="vMsg"></div>
+ <div class="btns" style="justify-content:flex-end;margin-top:8px"><button class="btn" value="cancel">닫기</button><button class="btn" id="del" value="del" style="color:var(--bad);border-color:#f0c9c5">예약 취소</button></div>
+</form></dialog>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI 채팅으로는 안 되는 이유</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>대화가 내 화면에만 남아 팀이 볼 수 없음</li><li>두 사람이 같은 시간을 잡아도 모름</li><li>누가 언제 쓰는지 한눈에 안 보임</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>팀 전체가 같은 판을 실시간으로 봄</li><li>겹치는 예약은 서버가 거절</li><li>취소는 예약한 사람만 비밀번호로</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">교육 시연용 예약판입니다. 주소 뒤에 ?team=우리팀 처럼 팀 코드를 붙이면 팀마다 따로 쓸 수 있습니다. 15초마다 새로 불러옵니다.</div></footer>
+
+<script src="assets/api.js?v=3"></script>
+<script>
+{
+
+const ROOMS = [["대회의실","12명"],["소회의실 A","6명"],["소회의실 B","4명"],["교육장","30명"],["노트북 카트","비품"]];
+const COLORS = ["#e8f2fc","#e6f4f3","#fdf1df","#f3eafc","#fde8f4"], INK=["#0b5cad","#1f6f6c","#8a4b00","#6b3fa0","#a3266f"];
+const team = (new URLSearchParams(location.search).get("team") || "demo").slice(0,40);
+$("#teamL").textContent = team;
+const H0=8, H1=20, SLOT=30, ROWH=26;
+let day = new Date(); day.setHours(0,0,0,0); let list=[], pick=null, view=null;
+const pad=n=>String(n).padStart(2,"0");
+const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const W=["일","월","화","수","목","금","토"];
+function frame(){
+  const g=$("#grid"); g.style.gridTemplateColumns=`56px repeat(${ROOMS.length},minmax(130px,1fr))`;
+  let h=`<div class="gh"></div>`+ROOMS.map(r=>`<div class="gh">${esc(r[0])}<small>${esc(r[1])}</small></div>`).join("");
+  const now=new Date();
+  for(let m=H0*60;m<H1*60;m+=SLOT){
+    h+=`<div class="tm">${m%60===0?pad(m/60)+":00":""}</div>`;
+    ROOMS.forEach((r,ri)=>{const t=new Date(day);t.setMinutes(m);h+=`<div class="cell${m%60===0?" h":""}${t<now?" past":""}" data-r="${ri}" data-m="${m}"></div>`});
+  }
+  g.innerHTML=h;
+}
+function place(){
+  document.querySelectorAll(".bk,.now").forEach(x=>x.remove());
+  const g=$("#grid"), head=g.querySelector(".gh").offsetHeight, cols=[...g.querySelectorAll(".gh")].slice(1);
+  list.forEach(b=>{
+    const ri=ROOMS.findIndex(r=>r[0]===b.room); if(ri<0) return;
+    const s=new Date(b.starts_at), e=new Date(b.ends_at);
+    const sm=(s-day)/6e4, em=(e-day)/6e4; if(em<=H0*60||sm>=H1*60) return;
+    const top=head+(Math.max(sm,H0*60)-H0*60)/SLOT*ROWH, hh=(Math.min(em,H1*60)-Math.max(sm,H0*60))/SLOT*ROWH;
+    const c=cols[ri], el=document.createElement("div"); el.className="bk"; el.dataset.id=b.id;
+    el.style.cssText=`top:${top+2}px;height:${hh-4}px;left:${c.offsetLeft+4}px;width:${c.offsetWidth-8}px;background:${COLORS[ri%5]};color:${INK[ri%5]}`;
+    el.innerHTML=`<b>${esc(b.who)}</b><span>${hm(s)}~${hm(e)}${b.purpose?" "+esc(b.purpose):""}</span>`;
+    g.appendChild(el);
+  });
+  const now=new Date(); if(now.toDateString()===day.toDateString()){ const m=now.getHours()*60+now.getMinutes(); if(m>=H0*60&&m<H1*60){ const l=document.createElement("div"); l.className="now"; l.style.top=(head+(m-H0*60)/SLOT*ROWH)+"px"; g.appendChild(l);} }
+}
+async function load(){
+  $("#dayL").textContent=`${day.getMonth()+1}월 ${day.getDate()}일 (${W[day.getDay()]})`;
+  const s=new Date(day), e=new Date(day); e.setDate(e.getDate()+1);
+  try{
+    list = await db(`room_bookings_public?team=eq.${encodeURIComponent(team)}&starts_at=lt.${e.toISOString()}&ends_at=gt.${s.toISOString()}&order=starts_at`);
+    $("#msg").className="msg"; $("#msg").textContent = list.length?`이날 예약 ${list.length}건`:"빈칸을 눌러 예약하세요";
+  }catch(err){ $("#msg").className="msg err"; $("#msg").textContent="예약 현황을 불러오지 못했습니다: "+err.message; list=[]; }
+  frame(); place();
+}
+$("#grid").addEventListener("click",e=>{
+  const bk=e.target.closest(".bk"); if(bk){ view=list.find(x=>x.id===bk.dataset.id); if(!view) return; const s=new Date(view.starts_at),en=new Date(view.ends_at); $("#vT").textContent=`${view.room} 예약`; $("#vS").textContent=`${view.who}${view.purpose?" / "+view.purpose:""} / ${hm(s)}~${hm(en)}`; $("#pin2").value=""; $("#vMsg").textContent=""; $("#dlg2").showModal(); return; }
+  const c=e.target.closest(".cell"); if(!c||c.classList.contains("past")) return;
+  pick={r:+c.dataset.r,m:+c.dataset.m}; const t=new Date(day); t.setMinutes(pick.m);
+  $("#dT").textContent=`${ROOMS[pick.r][0]} 예약`; $("#dS").textContent=`${day.getMonth()+1}월 ${day.getDate()}일 ${hm(t)}부터`; $("#dMsg").textContent=""; $("#dMsg").className="msg";
+  $("#who").value=store.get("bk-who",""); $("#pur").value=""; $("#pin").value=""; $("#dlg").showModal(); ($("#who").value?$("#pur"):$("#who")).focus();
+});
+$("#fm").addEventListener("submit",async e=>{
+  if(e.submitter&&e.submitter.value!=="ok") return; e.preventDefault();
+  const s=new Date(day); s.setMinutes(pick.m); const en=new Date(s.getTime()+(+$("#len").value)*6e4);
+  if(!/^\d{4}$/.test($("#pin").value)){ $("#dMsg").className="msg err"; $("#dMsg").textContent="비밀번호는 숫자 4자리로 넣어 주세요"; return; }
+  $("#ok").disabled=true;
+  try{
+    await db("rpc/book_room",{method:"POST",body:JSON.stringify({p_team:team,p_room:ROOMS[pick.r][0],p_who:$("#who").value.trim(),p_purpose:$("#pur").value.trim(),p_start:s.toISOString(),p_end:en.toISOString(),p_pin:$("#pin").value})});
+    store.set("bk-who",$("#who").value.trim()); $("#dlg").close(); await load();
+  }catch(err){ $("#dMsg").className="msg err"; $("#dMsg").textContent=err.message; }
+  finally{ $("#ok").disabled=false; }
+});
+$("#fm2").addEventListener("submit",async e=>{
+  if(!e.submitter||e.submitter.value!=="del") return; e.preventDefault();
+  try{ await db("rpc/cancel_booking",{method:"POST",body:JSON.stringify({p_id:view.id,p_pin:$("#pin2").value})}); $("#dlg2").close(); await load(); }
+  catch(err){ $("#vMsg").className="msg err"; $("#vMsg").textContent=err.message; }
+});
+$("#prev").onclick=()=>{day.setDate(day.getDate()-1);load()};
+$("#next").onclick=()=>{day.setDate(day.getDate()+1);load()};
+$("#today").onclick=()=>{day=new Date();day.setHours(0,0,0,0);load()};
+addEventListener("resize",place);
+setInterval(()=>{ if(!document.hidden && !$("#dlg").open && !$("#dlg2").open) load(); }, 15000);
+load();
+
+}
+</script>
+</body>
+</html>

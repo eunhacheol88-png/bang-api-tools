@@ -18,3 +18,14 @@ function saveXlsx(name, rows){
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "결과");
   XLSX.writeFile(wb, name);
 }
+// 공용: 데이터베이스(REST) 부르기
+const REST = "https://pnmzoeypzvmxhknpxyad.supabase.co/rest/v1/";
+async function db(path, opt={}){
+  let r;
+  try{ r = await fetch(REST + path, {...opt, headers:{"Content-Type":"application/json", Authorization:"Bearer "+ANON, apikey:ANON, ...(opt.headers||{})}}); }
+  catch(e){ throw new Error("서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요."); }
+  const t = await r.text(); let d; try{ d = t ? JSON.parse(t) : null }catch(e){ d = t }
+  if(!r.ok) throw new Error((d && (d.message || d.hint)) || ("오류 "+r.status));
+  return d;
+}
+const fmtWon = n => Math.round(n).toLocaleString("ko-KR") + "원";
