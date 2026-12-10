@@ -4,45 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>나라장터 입찰공고 알리미</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/app.css">
 <style>
 /* IDEA: 게시판에 붙은 공고문 — 마감이 가까운 공고가 맨 위, 남은 날이 크게 */
 .form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
-.form label{display:grid;gap:4px;font-size:13.5px;font-weight:700}
+.form label{display:grid;gap:6px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+.form .in{color:var(--ink);font-size:15.5px;letter-spacing:0}
+.formbox{padding:20px 22px}
 .kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .kw .chip{display:inline-flex;align-items:center;gap:6px}
-.kw .chip i{font-style:normal;color:var(--sub);font-size:16px}
-.list{display:grid;gap:12px;margin-top:6px}
-.bid{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;border:1px solid var(--line);border-radius:6px;padding:16px;animation:in .35s ease-out both}
+.kw .chip i{font-style:normal;color:var(--muted);font-size:16px}
+.list{display:grid;gap:10px;margin-top:6px}
+.bid{display:grid;grid-template-columns:108px minmax(0,1fr);gap:20px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;animation:in .35s ease-out both;transition:box-shadow .2s,border-color .2s}
+.bid:hover{box-shadow:var(--shadow);border-color:transparent}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .dday{text-align:center;border-right:1px solid var(--line);padding-right:12px}
-.dday b{display:block;font-family:"Noto Serif KR",serif;font-size:30px;line-height:1}
-.dday span{font-size:12.5px;color:var(--sub)}
-.dday.soon b{color:var(--red)}
-.bid h3{margin:0 0 6px;font-size:17px;line-height:1.4}
-.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--sub)}
+.dday{display:grid;place-content:center;gap:6px;background:var(--canvas);border-radius:8px;border:0;padding:12px 6px}
+.dday b{display:block;font-family:var(--display);font-weight:800;font-size:30px;line-height:1;letter-spacing:-.02em}
+.dday span{font-size:12.5px;color:var(--muted)}
+.dday.soon{background:#fff1e8}.dday.soon b{color:var(--orange)}
+.bid h3{margin:2px 0 8px;font-family:var(--body);font-size:17px;font-weight:700;line-height:1.45;letter-spacing:-.01em}
+.bid h3 a{color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--muted)}
 .meta b{color:var(--ink);font-weight:600}
 .top-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 10px}
-.empty{padding:60px 16px;text-align:center;color:var(--sub);border:1.5px dashed var(--line);border-radius:6px}
-mark{background:var(--amber-soft);color:inherit;padding:0 2px;border-radius:2px}
+.empty{padding:72px 16px;text-align:center;color:var(--muted);background:var(--paper);border:1px dashed var(--line-strong);border-radius:12px}
+mark{background:linear-gradient(transparent 55%,#ffd8bf 55%);color:inherit;padding:0 1px}
 @media(max-width:760px){.form{grid-template-columns:1fr 1fr}.form label:first-child{grid-column:1/-1}.bid{grid-template-columns:72px minmax(0,1fr)}}
 </style>
 </head>
-<body>
+<body data-font="paperlogy" style="--accent:var(--orange)">
 <header class="nav"><b>업무 도구 모음</b><nav><a href="index.html">처음</a><a href="biz.html">휴폐업 조회</a><a href="bid.html" aria-current="page">입찰공고</a><a href="news.html">뉴스.트렌드</a></nav></header>
 
 <section class="band" style="padding-bottom:0">
  <div class="wrap">
-  <h1>나라장터 입찰공고 알리미</h1>
-  <p class="lead">우리 회사 키워드가 들어간 최근 공고만 모아서 마감이 가까운 순서로 보여 줍니다. 키워드는 이 브라우저에 저장되어 다음에 열면 그대로 있습니다.</p>
+  <span class="eyebrow rise">조달청 나라장터</span>
+  <h1 class="rise d1">나라장터 입찰공고 알리미</h1>
+  <p class="lead rise d2">우리 회사 키워드가 들어간 최근 공고만 모아서 마감이 가까운 순서로 보여 줍니다. 키워드는 이 브라우저에 저장되어 다음에 열면 그대로 있습니다.</p>
  </div>
 </section>
 
 <main class="band">
  <div class="wrap">
-  <div class="form">
+  <div class="form panel lift formbox rise d3">
    <label>키워드 추가<input class="in" id="kwIn" placeholder="예: 교육, 홈페이지, 행사"></label>
    <label>분야<select class="in" id="kind"><option value="servc">용역</option><option value="thng">물품</option><option value="cnstwk">공사</option></select></label>
    <label>기간<select class="in" id="days"><option value="1">최근 1일</option><option value="3">최근 3일</option><option value="7" selected>최근 7일</option></select></label>

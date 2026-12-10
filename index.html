@@ -4,48 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>업무 도구 모음</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-neo.css">
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css">
 <link rel="stylesheet" href="assets/app.css">
 <style>
-/* IDEA: 사무실 공구함 — 서랍마다 도구 하나, 서랍 이름표에 무엇을 가져오는지 */
-.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
-.flow{border:1.5px solid var(--ink);border-radius:6px;padding:18px 20px;font-size:15px}
-.flow ol{margin:8px 0 0;padding-left:1.2em}
-.flow li{margin:4px 0}
+.hero{padding-top:clamp(48px,8vw,104px);padding-bottom:clamp(32px,5vw,56px)}
+.hero h1{font-size:clamp(40px,6.4vw,68px);font-weight:800;letter-spacing:-.045em;line-height:1.04;max-width:12em}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.hero .lead{font-size:clamp(17px,1.6vw,19px)}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:6px;padding:22px;text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s}
-.card:hover{border-color:var(--ink);transform:translateY(-2px)}
-.card .src{font-size:13px;color:var(--blue);font-weight:700}
-.card h2{font-size:22px}
-.card p{margin:0;color:var(--sub);font-size:15px}
-.card .go{margin-top:auto;font-weight:700}
-@media(max-width:860px){.hero,.cards{grid-template-columns:1fr}}
+.card{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--ink);text-decoration:none;transition:box-shadow .25s,transform .25s,border-color .25s}
+.card:hover{text-decoration:none;box-shadow:var(--shadow);border-color:transparent;transform:translateY(-3px)}
+.sticker{position:relative;height:128px;background:var(--c);overflow:hidden}
+.sticker span{position:absolute;left:22px;bottom:-14px;font-size:92px;font-weight:800;line-height:1;color:rgba(255,255,255,.92);letter-spacing:-.05em}
+.sticker i{position:absolute;right:20px;top:18px;font:600 11px/1 var(--body);letter-spacing:.08em;color:rgba(255,255,255,.95);background:rgba(0,0,0,.16);padding:6px 9px;border-radius:9999px;font-style:normal}
+.body{display:flex;flex-direction:column;gap:10px;padding:22px 22px 20px;flex:1}
+.body h2{font-size:23px}
+.body p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+.body .go{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:var(--blue)}
+.body .go small{font-weight:400;color:var(--faint);font-size:12.5px}
+.c1{--c:var(--teal)}.c1 h2,.c1 .sticker span{font-family:"NanumSquareNeo",var(--body)}
+.c2{--c:var(--orange)}.c2 h2,.c2 .sticker span{font-family:"Paperozi",var(--body)}
+.c3{--c:var(--night)}.c3 h2,.c3 .sticker span{font-family:"MaruBuri",var(--body)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.flow div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:22px}
+.flow b{display:block;font-size:13px;letter-spacing:.08em;color:#9fb0ff;margin-bottom:10px}
+.flow p{margin:0;font-size:16px;line-height:1.55;color:#eef0ff}
+@media(max-width:860px){.cards,.flow{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
+<body data-font="pretendard">
 <header class="nav"><b>업무 도구 모음</b><nav><a href="index.html" aria-current="page">처음</a><a href="biz.html">휴폐업 조회</a><a href="bid.html">입찰공고</a><a href="news.html">뉴스.트렌드</a></nav></header>
 
-<section class="band">
- <div class="wrap hero">
-  <div>
-   <h1>AI 채팅으로는 안 되는 일을 하는 업무 도구</h1>
-   <p class="lead">공공기관과 네이버의 실시간 자료를 바로 가져오는 도구들입니다. 바이브코딩으로 만들었고, API 키는 서버에 숨겨 두어 화면에서는 보이지 않습니다.</p>
-  </div>
-  <div class="flow">
-   <strong>이 도구들이 일하는 방법</strong>
-   <ol><li>화면에서 버튼을 누르면</li><li>우리 서버가 숨겨 둔 키로 기관에 물어보고</li><li>받은 자료를 정리해서 화면에 보여 줍니다</li></ol>
-  </div>
+<section class="band hero">
+ <div class="wrap">
+  <span class="eyebrow rise">바이브코딩으로 만든 업무 도구</span>
+  <h1 class="rise d1">AI 채팅으로는 <em>안 되는 일</em>을 하는 도구</h1>
+  <p class="lead rise d2">공공기관과 네이버의 실시간 자료를 그 자리에서 가져옵니다. API 키는 서버 금고에 숨겨 두어 화면 어디에도 보이지 않습니다.</p>
  </div>
 </section>
 
 <main class="band" style="padding-top:0">
  <div class="wrap cards">
-  <a class="card" href="biz.html"><span class="src">국세청 자료</span><h2>거래처 휴폐업 일괄조회</h2><p>사업자번호 300개까지 한 번에. 폐업한 거래처를 먼저 보여 주고 엑셀로 저장합니다.</p><span class="go">열기 →</span></a>
-  <a class="card" href="bid.html"><span class="src">조달청 자료</span><h2>나라장터 입찰공고 알리미</h2><p>우리 키워드가 들어간 공고만 모아 마감이 가까운 순서로 보여 줍니다.</p><span class="go">열기 →</span></a>
-  <a class="card" href="news.html"><span class="src">네이버 자료</span><h2>키워드 뉴스.트렌드</h2><p>회사와 경쟁사 뉴스, 블로그 후기, 검색 관심도 그래프를 한 화면에서 봅니다.</p><span class="go">열기 →</span></a>
+  <a class="card c1 rise d1" href="biz.html"><div class="sticker"><i>국세청</i><span>휴폐업</span></div><div class="body"><h2>거래처 휴폐업 일괄조회</h2><p>사업자번호 300개까지 한 번에. 폐업한 거래처를 맨 위에 보여 주고 엑셀로 저장합니다.</p><span class="go">열기 →<small>나눔스퀘어 네오</small></span></div></a>
+  <a class="card c2 rise d2" href="bid.html"><div class="sticker"><i>조달청</i><span>D-3</span></div><div class="body"><h2>나라장터 입찰공고 알리미</h2><p>우리 키워드가 들어간 공고만 모아 마감이 가까운 순서로 보여 줍니다.</p><span class="go">열기 →<small>페이퍼로지</small></span></div></a>
+  <a class="card c3 rise d3" href="news.html"><div class="sticker"><i>네이버</i><span>오늘자</span></div><div class="body"><h2>키워드 뉴스.트렌드</h2><p>회사와 경쟁사 뉴스, 블로그 후기, 검색 관심도 그래프를 한 화면에서 봅니다.</p><span class="go">열기 →<small>마루 부리</small></span></div></a>
  </div>
 </main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>이 도구들이 일하는 방법</h2>
+  <div class="flow">
+   <div><b>STEP 1</b><p>화면에서 버튼을 누르면</p></div>
+   <div><b>STEP 2</b><p>우리 서버가 금고에 숨겨 둔 키로 기관에 물어보고</p></div>
+   <div><b>STEP 3</b><p>받은 자료를 정리해서 화면에 보여 줍니다</p></div>
+  </div>
+ </div>
+</section>
 <footer class="band foot"><div class="wrap">교육 시연용 도구입니다. 자료의 정확한 내용은 각 기관 원문에서 확인하세요.</div></footer>
 </body>
 </html>
