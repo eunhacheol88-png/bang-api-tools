@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보 가림 도구</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/variable/woff2/SUIT-Variable.css">
+<link rel="stylesheet" href="assets/app.css?v=3">
+<style>
+body[data-font=suit]{--display:"SUIT Variable",var(--body)}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.ex{display:inline-flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px;padding:10px 16px;background:var(--paper);border:1px solid var(--line);border-radius:10px;font-family:var(--mono);font-size:clamp(16px,1.8vw,20px)}
+.ex em{font-style:normal;color:var(--accent);font-family:var(--body)}
+.ex s{text-decoration:none;background:var(--bar);color:transparent;border-radius:2px;display:inline-block;transform-origin:left;animation:ink 1.1s .5s cubic-bezier(.6,0,.2,1) both}
+@keyframes ink{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.promise{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.promise .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#e6f4f3;color:var(--accent)}
+.promise svg{width:26px;height:26px}
+.promise b{display:block;font-size:16px;margin-bottom:2px}
+.promise span{color:var(--muted);font-size:14px;line-height:1.5}
+.tool{display:grid;gap:20px;padding:24px}
+.drop{border:1.5px dashed var(--line-strong);border-radius:12px;padding:26px;display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center;justify-content:space-between;background:#fcfbfa;transition:background .2s,border-color .2s}
+.drop.over{background:var(--blue-soft);border-color:var(--blue)}
+.drop .msg{display:flex;gap:14px;align-items:center}
+.drop .msg::before{content:"";width:44px;height:44px;border-radius:10px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23615d59' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/22px no-repeat;border:1px solid var(--line)}
+.drop .msg b{display:block;font-size:16.5px}
+.drop .msg span{color:var(--muted);font-size:13.5px}
+.file-name{font-size:14px;color:var(--muted)}
+.file-name b{color:var(--ink)}
+.sample-tag{font-size:12px;color:var(--muted);margin-left:6px;background:var(--none-soft);padding:2px 8px;border-radius:9999px}
+.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 20px;align-items:center;padding:18px 20px;background:var(--canvas);border-radius:12px}
+.ctrl>label{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip i{font-style:normal;font-size:12px;min-width:1.6em;text-align:center;padding:1px 7px;border-radius:9999px;background:var(--none-soft);color:var(--ink2)}
+.chip[aria-pressed=true] i{background:rgba(255,255,255,.2);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:32px;padding:0 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper);font-size:13.5px}
+.tabs button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+th,td{white-space:nowrap}
+thead select{display:block;margin-top:6px;min-height:30px;font-size:12.5px;border:1px solid var(--line-strong);border-radius:6px;background:var(--paper);padding:0 6px;letter-spacing:0;color:var(--ink)}
+td.n{color:var(--faint);text-align:right;font-family:var(--mono);font-size:12.5px;width:1%}
+td.hit{position:relative}
+.before td.hit{text-decoration:underline wavy var(--accent);text-underline-offset:4px}
+.after td.hit{background:#eef8f7!important;font-family:var(--mono);font-size:13.5px}
+.after td.hit::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:1.15em;transform:translateY(-50%) scaleX(0);transform-origin:right;background:var(--bar);border-radius:2px;animation:redact .9s ease-out both}
+@keyframes redact{0%{transform:translateY(-50%) scaleX(0);transform-origin:left}45%{transform:translateY(-50%) scaleX(1);transform-origin:left}55%{transform:translateY(-50%) scaleX(1);transform-origin:right}100%{transform:translateY(-50%) scaleX(0);transform-origin:right}}
+.more{font-size:13px;color:var(--muted);margin:8px 2px 0}
+.out{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:18px 20px;border-radius:12px;background:var(--ink);color:#fff}
+.out .sum{font-size:15px;color:#d9d6d2}
+.out .sum b{font-size:26px;font-family:var(--display);font-weight:800;color:#fff;margin-right:4px}
+.out .btn:not(.blue){background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.toast{font-size:13.5px;color:#9fd8d4;min-height:1.4em}
+@media(max-width:760px){.hero{grid-template-columns:1fr;align-items:start}.ctrl{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-font="suit" style="--accent:var(--teal)">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">개인정보 가림 도구</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero">
+  <div>
+   <span class="eyebrow rise">내 컴퓨터 안에서만 처리</span>
+   <h1 class="rise d1">개인정보 가림 도구</h1>
+   <div class="ex rise d2" aria-label="예시"><span>900314-1452617</span><em>→</em><span>900314-1<s>452617</s></span></div>
+   <p class="lead rise d2">엑셀이나 CSV를 올리면 주민번호, 전화번호, 이메일, 카드번호, 계좌번호, 이름, 주소를 찾아서 가립니다. 가린 파일을 그대로 내려받아 공유하세요.</p>
+  </div>
+  <div class="panel promise rise d3" role="note">
+   <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg></div>
+   <div><b>파일이 이 컴퓨터 밖으로 나가지 않습니다</b><span>서버에 올리지 않고 지금 열린 브라우저 안에서만 계산합니다. AI에게 보내지도 않습니다.</span></div>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+ <div class="wrap tool panel lift rise d3">
+  <div class="drop" id="drop">
+   <div class="msg"><b>파일을 여기로 끌어다 놓으세요</b><span>.xlsx .xls .csv 파일을 열 수 있습니다</span></div>
+   <div class="btns">
+    <label class="btn main" style="display:inline-flex;align-items:center">파일 고르기<input id="file" type="file" accept=".xlsx,.xls,.csv" hidden></label>
+    <button class="btn" id="sample" type="button">연습용 데이터로 해 보기</button>
+   </div>
+  </div>
+  <div class="file-name" id="fileName" hidden></div>
+
+  <section class="ctrl" id="ctrl" hidden aria-label="가리는 방법">
+   <label>가리는 방식</label>
+   <div class="seg" id="mode">
+    <button type="button" data-m="part" aria-pressed="true">일부만 가림</button>
+    <button type="button" data-m="full" aria-pressed="false">전부 가림</button>
+    <button type="button" data-m="del" aria-pressed="false">지우기</button>
+   </div>
+   <label>찾을 항목</label>
+   <div class="chips" id="types"></div>
+  </section>
+
+  <section id="work" hidden>
+   <div class="bar">
+    <div class="seg" id="view">
+     <button type="button" data-v="after" aria-pressed="true">가린 결과</button>
+     <button type="button" data-v="before" aria-pressed="false">원본</button>
+    </div>
+    <div class="tabs" id="sheets"></div>
+   </div>
+   <div class="tbl" style="margin-top:14px"><table id="grid"></table></div>
+   <p class="more" id="more"></p>
+  </section>
+
+  <section class="out" id="out" hidden>
+   <div class="sum" id="sum"></div>
+   <div class="btns">
+    <button class="btn blue" id="dlx" type="button">엑셀로 내려받기</button>
+    <button class="btn" id="dlc" type="button">CSV로 내려받기</button>
+   </div>
+   <div class="toast" id="toast" role="status" style="flex-basis:100%"></div>
+  </section>
+ </div>
+</main>
+<section class="band why">
+ <div class="wrap">
+  <h2>AI 채팅에 붙여 넣으면 안 되는 이유</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 올리면</h3><ul><li>개인정보가 외부 회사 서버로 전송됨</li><li>가린 결과가 매번 조금씩 다를 수 있음</li><li>1만 줄짜리 파일은 한 번에 처리하기 어려움</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>파일이 내 브라우저 밖으로 나가지 않음</li><li>정해진 규칙대로 늘 같은 결과</li><li>줄 수와 상관없이 몇 초 만에 끝남</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">교육 시연용 도구입니다. 찾는 규칙은 정규식으로 정해져 있어 형식이 특이한 번호는 놓칠 수 있으니 결과를 한 번 훑어보세요.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PREVIEW=150;
+
+const TYPES=[
+ {k:'email',label:'이메일',re:/([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g,
+  part:a=>a[1].slice(0,2)+'*'.repeat(Math.max(3,a[1].length-2))+'@'+a[2]},
+ {k:'rrn',label:'주민등록번호',re:/(?<!\d)(\d{2})(\d{2})(\d{2})[- ]?([1-8])(\d{6})(?!\d)/g,
+  ok:a=>+a[2]>=1&&+a[2]<=12&&+a[3]>=1&&+a[3]<=31,
+  part:a=>a[1]+a[2]+a[3]+'-'+a[4]+'******'},
+ {k:'card',label:'카드번호',re:/(?<!\d)(\d{4})[- ]?(\d{4})[- ]?(\d{4})[- ]?(\d{4})(?!\d)/g,
+  part:a=>a[1]+'-****-****-'+a[4]},
+ {k:'phone',label:'전화번호',re:/(?<!\d)(01[016789]|02|0[3-6][1-5]|070)([-. )]?)(\d{3,4})[-. ]?(\d{4})(?!\d)/g,
+  ok:a=>a[1].startsWith('01')||a[2]!=='',
+  part:a=>a[1]+'-'+'*'.repeat(a[3].length)+'-'+a[4]},
+ {k:'acct',label:'계좌번호',re:/(?<![\d-])\d{2,6}-\d{2,6}-\d{1,7}(?:-\d{1,3})?(?![\d-])/g,
+  ok:a=>{const n=a[0].replace(/\D/g,'').length;return n>=10&&n<=14&&!/^(19|20)\d{2}-?(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])/.test(a[0])},
+  part:a=>{const d=a[0].replace(/\D/g,'').length;let i=0;return a[0].replace(/\d/g,c=>(++i>d-3)?c:'*')}},
+];
+const COLTYPES=[['auto','자동으로 찾기'],['name','이름'],['addr','주소'],['all','칸 전체 가림'],['keep','건드리지 않기']];
+
+const st={file:'',sheets:[],cur:0,mode:'part',view:'after',on:Object.fromEntries(TYPES.map(t=>[t.k,true]).concat([['name',true],['addr',true]])),out:[],counts:{}};
+
+/* 가리는 규칙 */
+const fullMask=s=>s.replace(/[^\s\-@.]/g,'*');
+function maskName(v){
+ const s=v.trim();if(!s)return v;
+ if(st.mode==='del')return '';
+ if(st.mode==='full')return '*'.repeat(s.length);
+ if(/^[가-힣]+$/.test(s)){if(s.length<=2)return s[0]+'*';return s[0]+'*'.repeat(s.length-2)+s.at(-1)}
+ return s[0]+'*'.repeat(Math.max(2,s.length-1));
+}
+function maskAddr(v){
+ const s=v.trim();if(!s)return v;
+ if(st.mode==='del')return '';
+ if(st.mode==='full')return fullMask(s);
+ const t=s.split(/\s+/);return t.length<=2?t[0]+' ***':t.slice(0,2).join(' ')+' ***';
+}
+const L=i=>{let s='';do{s=String.fromCharCode(97+i%26)+s;i=Math.floor(i/26)}while(i);return s};
+function scan(v,cnt){
+ let out=String(v);const hold=[];
+ for(const t of TYPES){
+  if(!st.on[t.k])continue;
+  out=out.replace(t.re,(...a)=>{
+   if(t.ok&&!t.ok(a))return a[0];
+   cnt[t.k]=(cnt[t.k]||0)+1;
+   const r=st.mode==='del'?'\u0001':st.mode==='full'?fullMask(a[0]):t.part(a);
+   hold.push(r);return '\u0000'+L(hold.length-1)+'\u0000';
+  });
+ }
+ out=out.replace(/\u0000([a-z]+)\u0000/g,(_,w)=>{let i=0;for(const c of w)i=i*26+c.charCodeAt(0)-97;return hold[i]});
+ if(!out.includes('\u0001'))return out;
+ return /^[\s\u0001]*$/.test(out)?'':out.replace(/\u0001/g,'[삭제]');
+}
+function guess(h){
+ h=String(h||'');
+ if(/이름|성명|성함|고객명|담당자|보호자|^name$/i.test(h))return 'name';
+ if(/주소|거주지|address/i.test(h))return 'addr';
+ return 'auto';
+}
+function run(){
+ const cnt={};
+ st.out=st.sheets.map(sh=>{
+  const hits=new Set();
+  const rows=sh.rows.map((r,ri)=>r.map((c,ci)=>{
+   if(ri===0)return c;
+   const v=c==null?'':String(c);if(!v)return v;
+   const m=sh.cols[ci]||'auto';let n=v;
+   if(m==='keep')n=v;
+   else if(m==='all'){n=st.mode==='del'?'':fullMask(v);cnt.all=(cnt.all||0)+1}
+   else if(m==='name'&&st.on.name){n=maskName(v);cnt.name=(cnt.name||0)+1}
+   else if(m==='addr'&&st.on.addr){n=maskAddr(v);cnt.addr=(cnt.addr||0)+1}
+   else n=scan(v,cnt);
+   if(n!==v)hits.add(ri+':'+ci);
+   return n;
+  }));
+  return {rows,hits};
+ });
+ st.counts=cnt;
+ render();
+}
+
+/* 화면 그리기 */
+function renderTypes(){
+ const list=[...TYPES.map(t=>[t.k,t.label]),['name','이름 열'],['addr','주소 열']];
+ $('#types').innerHTML=list.map(([k,l])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${st.on[k]}">${l}<i>${st.counts[k]||0}</i></button>`).join('');
+}
+function render(){
+ renderTypes();
+ const sh=st.sheets[st.cur],o=st.out[st.cur];if(!sh)return;
+ $('#sheets').innerHTML=st.sheets.length>1?st.sheets.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===st.cur}">${esc(s.name)}</button>`).join(''):'';
+ const after=st.view==='after',rows=after?o.rows:sh.rows,head=sh.rows[0]||[];
+ const w=Math.max(...sh.rows.slice(0,PREVIEW+1).map(r=>r.length),0);
+ let h='<thead><tr><th>#</th>';
+ for(let c=0;c<w;c++){
+  h+=`<th>${esc(head[c]??'')}<select data-c="${c}" aria-label="${esc(head[c]??'열')} 처리 방법">${COLTYPES.map(([v,l])=>`<option value="${v}"${(sh.cols[c]||'auto')===v?' selected':''}>${l}</option>`).join('')}</select></th>`;
+ }
+ h+='</tr></thead><tbody>';
+ const n=Math.min(rows.length,PREVIEW+1);
+ for(let r=1;r<n;r++){
+  h+=`<tr><td class="n">${r}</td>`;
+  for(let c=0;c<w;c++){const hit=o.hits.has(r+':'+c);h+=`<td${hit?' class="hit"':''}>${esc(rows[r][c]??'')}</td>`}
+  h+='</tr>';
+ }
+ if(n<=1)h+=`<tr><td class="empty" colspan="${w+1}">내용이 없는 시트입니다</td></tr>`;
+ $('#grid').innerHTML=h+'</tbody>';
+ $('#grid').className=after?'after':'before';
+ $('#more').textContent=sh.rows.length-1>PREVIEW?`미리보기는 앞의 ${PREVIEW}줄만 보여 줍니다. 내려받는 파일에는 전체 ${(sh.rows.length-1).toLocaleString()}줄이 모두 가려져 있습니다.`:`전체 ${Math.max(0,sh.rows.length-1).toLocaleString()}줄`;
+ const total=Object.values(st.counts).reduce((a,b)=>a+b,0);
+ $('#sum').innerHTML=`<b>${total.toLocaleString()}</b>곳을 가렸습니다`;
+ document.querySelectorAll('#view button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.view));
+ document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
+}
+function load(name,sheets,isSample){
+ st.file=name;st.cur=0;
+ st.sheets=sheets.map(s=>({...s,cols:(s.rows[0]||[]).map(guess)}));
+ $('#fileName').hidden=false;
+ $('#fileName').innerHTML=`열린 파일 <b>${esc(name)}</b>${isSample?'<span class="sample-tag">(실제 사람이 아닌 가상 데이터)</span>':''}`;
+ ['#ctrl','#work','#out'].forEach(s=>$(s).hidden=false);
+ $('#toast').textContent='';
+ run();
+}
+
+/* 파일 읽기 (브라우저 안에서만) */
+async function readFile(f){
+ if(!window.XLSX){$('#toast').textContent='엑셀 읽기 도구를 불러오지 못했습니다. 새로고침해 주세요.';return}
+ const buf=await f.arrayBuffer();let wb;
+ try{
+  if(/\.csv$/i.test(f.name)){
+   let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){text=new TextDecoder('euc-kr').decode(buf)}
+   wb=XLSX.read(text.replace(/^﻿/,''),{type:'string',raw:true});
+  }else wb=XLSX.read(buf,{type:'array'});
+ }catch(e){$('#toast').textContent='이 파일은 열 수 없습니다. 엑셀이나 CSV 파일인지 확인해 주세요.';$('#out').hidden=false;return}
+ load(f.name,wb.SheetNames.map(n=>({name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''})})));
+}
+
+const SAMPLE=[
+ ['고객명','주민등록번호','휴대폰','이메일','주소','환불 계좌','카드번호','상담 메모'],
+ ['김민준','900314-1452617','010-2384-5521','minjun.kim@example.com','서울특별시 용산구 한강대로 123 4층','110-482-937261','5412-7531-0248-6627','오후에 010 7721 3304로 다시 연락 요청'],
+ ['이서연','950822-2318845','010-9921-0034','seoyeon95@example.co.kr','경기도 성남시 분당구 판교역로 45','352-0915-2286-13','','배송지 변경 요청'],
+ ['박지호','880101-1023984','01055417789','jiho.park@example.com','부산광역시 해운대구 센텀중앙로 78','1002-338-562194','4033 2815 7740 1196','카드 재발급 후 결제 예정'],
+ ['최유나','020515-4127730','010-4410-8823','yuna.c@example.net','인천광역시 연수구 컨벤시아대로 9','','','보호자 연락처 02-3471-5520'],
+ ['정하은','770930-2456102','010.6002.1185','haeun.jung@example.com','대전광역시 유성구 대학로 291','620-200185-307','9430-1188-2671-0054','이메일 haeun.work@example.org 로도 회신'],
+ ['강도윤','990707-1781123','010-3150-6249','doyun@example.com','광주광역시 서구 상무중앙로 61','301-0127-9933-21','','주문번호 2026-1209-0042 문의'],
+ ['윤채원','840219-2905518','010-7768-2014','chaewon.yoon@example.com','대구광역시 수성구 달구벌대로 2450','','5243-6612-9087-3315','특이사항 없음'],
+];
+
+$('#sample').onclick=()=>load('연습용_고객명단.xlsx',[{name:'고객명단',rows:SAMPLE}],true);
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value=''};
+const dz=$('#drop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)readFile(f)});
+
+$('#mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;run()};
+$('#types').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.on[b.dataset.k]=!st.on[b.dataset.k];run()};
+$('#view').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;render()};
+$('#sheets').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.cur=+b.dataset.i;render()};
+$('#grid').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;st.sheets[st.cur].cols[+s.dataset.c]=s.value;run()});
+
+/* 내려받기 */
+let dl=null;
+const base=()=>st.file.replace(/\.[^.]+$/,'')+'_가림';
+async function save(name,data){
+ if(!dl){$('#toast').textContent='이 화면에서는 파일 저장을 지원하지 않습니다. 브라우저에서 열어 주세요.';return}
+ try{await dl.save({filename:name,data});$('#toast').textContent=name+' 파일을 저장했습니다.'}
+ catch(e){$('#toast').textContent=e&&e.code==='declined'?'저장을 취소했습니다.':'저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}
+}
+$('#dlx').onclick=()=>{const wb=XLSX.utils.book_new();st.out.forEach((o,i)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(o.rows),st.sheets[i].name.slice(0,31)));save(base()+'.xlsx',new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'})))};
+$('#dlc').onclick=()=>{const ws=XLSX.utils.aoa_to_sheet(st.out[st.cur].rows);save(base()+(st.sheets.length>1?'_'+st.sheets[st.cur].name:'')+'.csv','﻿'+XLSX.utils.sheet_to_csv(ws))};
+dl={save:async({filename,data})=>{const b=new Blob([data],{type:'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}};
+if(false)claude.use('downloads').then(d=>{dl=d;if(!d){$('#dlx').disabled=$('#dlc').disabled=true}}).catch(()=>{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영업일 계산기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/app.css?v=3">
+<style>
+body[data-font=gmarket]{--display:"GmarketSans",var(--body)}
+@font-face{font-family:'GmarketSans';src:url('https://cdn.jsdelivr.net/npm/@noonnu/gmarket-sans-medium@0.1.0/fonts/gmarketsansmedium-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+h1,h2{font-weight:500!important;letter-spacing:-.03em}
+.top{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+.src{font-size:13.5px;color:var(--muted);max-width:340px;padding:16px 18px;line-height:1.55}
+.src b{display:block;color:var(--ink);font-size:12px;letter-spacing:.05em;margin-bottom:4px}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.tabs{margin-bottom:20px}
+.f{display:grid;gap:6px;margin-bottom:16px}
+.f label{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+.f .in{width:100%;min-height:44px;font-size:17px;font-family:var(--mono)}
+.pair{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pre button{min-height:30px;padding:0 12px;border:1px solid var(--line-strong);border-radius:9999px;background:var(--paper);font-size:13.5px;color:var(--ink2)}
+.pre button:hover{border-color:var(--accent);color:var(--accent)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14.5px;min-height:36px;color:var(--ink2)}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.res{margin-top:14px;padding:22px 24px;border-radius:12px;background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.res::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--accent);opacity:.9}
+.res>*{position:relative;z-index:1}
+.res .k{font-size:13.5px;color:#cfccc8}
+.res .v{font-family:var(--display);font-size:clamp(30px,3.6vw,42px);font-weight:500;line-height:1.15;margin:6px 0;letter-spacing:-.02em}
+.res .d{font-size:14px;color:#d9d6d2}
+.res.err{background:var(--bad-soft);color:var(--bad)}.res.err::after{display:none}
+.res.err .v{font-size:20px}
+.copy{margin-top:14px;min-height:34px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:transparent;color:inherit;font-weight:500;font-size:13.5px}
+.cal-wrap{display:grid;gap:18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.month h3{margin:0 0 8px;font-size:17px;font-family:var(--display);font-weight:500}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{font-size:12px;text-align:center;color:var(--muted);padding:4px 0}
+.wd:first-child{color:var(--bad)}
+.day{position:relative;min-height:56px;border-radius:8px;background:var(--canvas);padding:5px 7px;font-size:13.5px;font-family:var(--display)}
+.day.out{background:transparent}
+.day.off{color:var(--bad)}
+.day.hol{background:var(--bad-soft)}
+.day .hn{display:block;font-family:var(--body);font-size:10.5px;line-height:1.2;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day.cnt{background:#fff1e8}
+.day .no{position:absolute;right:6px;bottom:4px;font-weight:700;color:var(--accent);font-size:14px;animation:stamp .3s ease-out both}
+.day.start{box-shadow:inset 0 0 0 2px var(--ink)}
+.day.end{background:var(--accent);color:#fff}
+.day.end .no{color:#fff}
+.day.end::after{content:"";position:absolute;inset:4px;border:2px solid #fff;border-radius:50%;opacity:.75}
+@keyframes stamp{from{opacity:0;transform:scale(1.8)}to{opacity:1;transform:none}}
+.more{font-size:13.5px;color:var(--muted);text-align:center;padding:10px;border:1px dashed var(--line-strong);border-radius:8px}
+.sub{padding-top:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.yr{margin:12px 0}
+.hl{list-style:none;margin:0;padding:0}
+.hl li{display:grid;grid-template-columns:6.5em 2em minmax(0,1fr) auto;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14.5px;align-items:center}
+.hl li:last-child{border-bottom:0}
+.hl .dt{font-family:var(--mono);font-size:13.5px}
+.hl .w{color:var(--muted)}
+.hl .w.we{color:var(--bad)}
+.hl .tag{font-size:11.5px;padding:2px 8px;border-radius:9999px;background:var(--none-soft);color:var(--muted);white-space:nowrap}
+.hl .tag.co{background:#fff1e8;color:var(--orange)}
+.hl .x{border:0;background:none;color:var(--faint);font-size:20px;min-width:32px;min-height:32px;border-radius:6px}
+.hl .x:hover{background:var(--none-soft);color:var(--ink)}
+.addco{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:8px;margin:14px 0}
+@media(max-width:860px){.main,.two{grid-template-columns:1fr}}
+@media(max-width:480px){.day{min-height:44px;padding:3px}.day .hn{display:none}.addco{grid-template-columns:1fr 1fr}.addco .btn{grid-column:1/-1}}
+</style>
+</head>
+<body data-font="gmarket" style="--accent:var(--orange)">
+
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">영업일 계산기</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+<section class="band" style="padding-bottom:clamp(20px,3vw,32px)">
+ <div class="wrap top">
+  <div>
+   <span class="eyebrow rise">2026.2027 관공서 공휴일 반영</span>
+   <h1 class="rise d1">영업일 계산기</h1>
+   <p class="lead rise d2">주말과 공휴일, 대체공휴일, 회사 휴무일을 빼고 셉니다. "계약 후 10영업일 이내" 같은 마감일을 정확히 구하세요.</p>
+  </div>
+  <div class="src panel rise d3"><b>공휴일 기준</b> 우주항공청 월력요항(2026년, 2027년). 2026년부터 공휴일이 된 노동절과 제헌절 포함</div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+ <div class="wrap main">
+  <section aria-label="계산" class="panel lift rise d3">
+   <div class="seg tabs" id="tabs">
+    <button type="button" data-t="add" aria-pressed="true">며칠 뒤 날짜</button>
+    <button type="button" data-t="count" aria-pressed="false">두 날짜 사이</button>
+   </div>
+   <div id="pAdd">
+    <div class="f"><label for="aStart">기준일</label><input class="in" type="date" id="aStart"></div>
+    <div class="f"><label for="aN">영업일 수</label>
+     <div class="pair"><input class="in" type="number" id="aN" min="1" max="500" value="10" inputmode="numeric">
+      <div class="seg" id="dir"><button type="button" data-d="1" aria-pressed="true">뒤</button><button type="button" data-d="-1" aria-pressed="false">전</button></div></div>
+     <div class="pre" id="pre"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="aInc"> 기준일도 하루로 세기</label>
+   </div>
+   <div id="pCount" hidden>
+    <div class="f"><label for="cStart">시작일</label><input class="in" type="date" id="cStart"></div>
+    <div class="f"><label for="cEnd">끝나는 날</label><input class="in" type="date" id="cEnd"></div>
+    <label class="chk"><input type="checkbox" id="cInc" checked> 시작일과 끝나는 날 모두 포함</label>
+   </div>
+   <div class="res" id="res" aria-live="polite"></div>
+   <p class="note" id="warn"></p>
+  </section>
+
+  <section class="cal-wrap panel rise d3" aria-label="달력">
+   <div class="legend"><span><i style="background:var(--blue-soft)"></i>센 영업일</span><span><i style="background:var(--red-soft)"></i>공휴일과 회사 휴무일</span><span><i style="background:var(--blue)"></i>결과 날짜</span></div>
+   <div id="cal"></div>
+  </section>
+ </div>
+</main>
+
+<section class="band sub">
+ <div class="wrap two">
+  <div class="panel">
+   <h2>공휴일 목록</h2>
+   <div class="seg yr" id="yr"><button type="button" data-y="2026" aria-pressed="false">2026년</button><button type="button" data-y="2027" aria-pressed="true">2027년</button></div>
+   <ul class="hl" id="hl"></ul>
+   <p class="note">정부가 임시공휴일을 새로 지정하면 오른쪽 회사 휴무일에 직접 넣어 주세요. 주말과 겹친 날은 이미 쉬는 날이라 따로 세지 않습니다.</p>
+  </div>
+  <div class="panel">
+   <h2>회사 휴무일</h2>
+   <p class="note" style="margin:8px 0 0">창립기념일, 전사 휴무일처럼 우리 회사만 쉬는 날을 넣으면 계산에서 빠집니다. 이 브라우저에만 저장됩니다.</p>
+   <form class="addco" id="coForm"><input class="in" type="date" id="coDate" aria-label="휴무일 날짜" required><input class="in" id="coName" placeholder="예: 창립기념일" aria-label="휴무일 이름"><button class="btn main" type="submit">추가</button></form></form>
+   <ul class="hl" id="co"></ul>
+  </div>
+ </div>
+</section>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI에게 물어보면 왜 틀릴까</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>올해 새로 생긴 공휴일과 대체공휴일을 모를 수 있음</li><li>날짜를 하나씩 세다가 틀리는 일이 잦음</li><li>우리 회사 휴무일은 모름</li></ul></div>
+   <div><h3>이 계산기를 쓰면</h3><ul><li>정부 발표 공휴일표를 그대로 씀</li><li>규칙대로 세서 늘 같은 답</li><li>회사 휴무일까지 빼고 셈</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const WD='일월화수목금토';
+const nice=d=>`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+
+/* 관공서 공휴일 — 우주항공청 월력요항 기준 */
+const HOL={
+ 2026:[['01-01','신정'],['02-16','설날 연휴'],['02-17','설날'],['02-18','설날 연휴'],['03-01','삼일절'],['03-02','대체공휴일(삼일절)'],['05-01','노동절'],['05-05','어린이날'],['05-24','부처님오신날'],['05-25','대체공휴일(부처님오신날)'],['06-03','전국동시지방선거'],['06-06','현충일'],['07-17','제헌절'],['08-15','광복절'],['08-17','대체공휴일(광복절)'],['09-24','추석 연휴'],['09-25','추석'],['09-26','추석 연휴'],['10-03','개천절'],['10-05','대체공휴일(개천절)'],['10-09','한글날'],['12-25','기독탄신일']],
+ 2027:[['01-01','신정'],['02-06','설날 연휴'],['02-07','설날'],['02-08','설날 연휴'],['02-09','대체공휴일(설날)'],['03-01','삼일절'],['05-01','노동절'],['05-03','대체공휴일(노동절)'],['05-05','어린이날'],['05-13','부처님오신날'],['06-06','현충일'],['07-17','제헌절'],['07-19','대체공휴일(제헌절)'],['08-15','광복절'],['08-16','대체공휴일(광복절)'],['09-14','추석 연휴'],['09-15','추석'],['09-16','추석 연휴'],['10-03','개천절'],['10-04','대체공휴일(개천절)'],['10-09','한글날'],['10-11','대체공휴일(한글날)'],['12-25','기독탄신일'],['12-27','대체공휴일(기독탄신일)']]
+};
+const MINY=2026,MAXY=2027;
+const pub=new Map();for(const y in HOL)for(const [md,n] of HOL[y])pub.set(y+'-'+md,n);
+
+let co=[];try{co=JSON.parse(localStorage.getItem('bizday-company')||'[]').filter(x=>parse(x.d))}catch(e){co=[]}
+const saveCo=()=>{try{localStorage.setItem('bizday-company',JSON.stringify(co))}catch(e){}};
+const offName=s=>pub.get(s)||co.find(x=>x.d===s)?.n||'';
+const isBiz=d=>{const w=d.getDay();if(w===0||w===6)return false;return !offName(ymd(d))};
+const inRange=d=>d.getFullYear()>=MINY&&d.getFullYear()<=MAXY;
+
+const st={tab:'add',dir:1,year:2027,days:[],start:null,end:null};
+
+function calcAdd(){
+ const s=parse($('#aStart').value),n=Math.floor(+$('#aN').value);
+ if(!s||!(n>=1&&n<=500))return err('기준일과 1 이상 500 이하의 영업일 수를 넣어 주세요.');
+ const days=[];let d=new Date(s),guard=0;
+ if($('#aInc').checked&&isBiz(d))days.push(new Date(d));
+ while(days.length<n&&guard++<2000){d=add(d,st.dir);if(isBiz(d))days.push(new Date(d))}
+ const r=days[days.length-1];
+ st.days=days.map(ymd);st.start=ymd(s);st.end=ymd(r);
+ const lo=st.dir>0?s:r,hi=st.dir>0?r:s;
+ warn(lo,hi);
+ const cal=Math.round((hi-lo)/864e5);
+ const offs=countOffs(lo,hi);
+ show(`${nice(s)}부터 ${n}영업일 ${st.dir>0?'뒤':'전'}`,nice(r),`달력으로는 ${cal}일 ${st.dir>0?'뒤':'전'}. 그 사이 주말 ${offs.we}일, 공휴일 ${offs.ho}일${offs.co?`, 회사 휴무 ${offs.co}일`:''}을 뺐습니다.`,`${nice(s)} 기준 ${n}영업일 ${st.dir>0?'뒤':'전'}: ${nice(r)}`);
+ drawCal(lo,hi);
+}
+function calcCount(){
+ let s=parse($('#cStart').value),e=parse($('#cEnd').value);
+ if(!s||!e)return err('시작일과 끝나는 날을 넣어 주세요.');
+ if(e<s)[s,e]=[e,s];
+ const inc=$('#cInc').checked,days=[];
+ for(let d=new Date(s);d<=e;d=add(d,1)){if(!inc&&(+d===+s))continue;if(isBiz(d))days.push(ymd(d))}
+ st.days=days;st.start=ymd(s);st.end=days.at(-1)||null;
+ warn(s,e);
+ const offs=countOffs(s,e),cal=Math.round((e-s)/864e5)+1;
+ show(`${nice(s)} ~ ${nice(e)}`,`영업일 ${days.length}일`,`달력으로는 ${cal}일. 주말 ${offs.we}일, 공휴일 ${offs.ho}일${offs.co?`, 회사 휴무 ${offs.co}일`:''}이 들어 있습니다.`,`${nice(s)} ~ ${nice(e)}: 영업일 ${days.length}일`);
+ drawCal(s,e);
+}
+function countOffs(a,b){let we=0,ho=0,c=0;for(let d=new Date(a);d<=b;d=add(d,1)){const w=d.getDay(),k=ymd(d);if(w===0||w===6)we++;else if(pub.has(k))ho++;else if(co.some(x=>x.d===k))c++}return{we,ho,co:c}}
+function warn(a,b){$('#warn').textContent=(!inRange(a)||!inRange(b))?`${MINY}~${MAXY}년 밖의 날짜는 공휴일을 모릅니다. 주말만 빼고 셌으니 확인이 필요합니다.`:''}
+let copyText='';
+function show(k,v,d,c){copyText=c;$('#res').className='res';$('#res').innerHTML=`<div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div><button class="copy" type="button" id="cp">결과 복사</button>`}
+function err(m){st.days=[];$('#res').className='res err';$('#res').innerHTML=`<div class="v">${esc(m)}</div>`;$('#cal').innerHTML='';$('#warn').textContent=''}
+
+function drawCal(a,b){
+ const months=[];let m=new Date(a.getFullYear(),a.getMonth(),1);const last=new Date(b.getFullYear(),b.getMonth(),1);
+ while(m<=last){months.push(new Date(m));m.setMonth(m.getMonth()+1)}
+ let show=months;let gap='';
+ if(months.length>4){show=[months[0],months[1],months.at(-2),months.at(-1)];gap=`<div class="more">가운데 ${months.length-4}개월은 줄여서 보여 줍니다</div>`}
+ const no=new Map(st.days.map((k,i)=>[k,st.dir<0&&st.tab==='add'?st.days.length-i:i+1]));
+ $('#cal').innerHTML=show.map((mm,i)=>(i===2&&gap?gap:'')+month(mm,no)).join('');
+}
+function month(m,no){
+ const y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate();
+ let h=`<div class="month"><h3>${y}년 ${mo+1}월</h3><div class="grid7">`+[...WD].map(w=>`<div class="wd">${w}</div>`).join('');
+ for(let i=0;i<first;i++)h+='<div class="day out"></div>';
+ for(let d=1;d<=n;d++){
+  const dt=new Date(y,mo,d),k=ymd(dt),w=dt.getDay(),on=offName(k),c=[];
+  if(w===0||w===6||on)c.push('off');if(on&&w!==0&&w!==6)c.push('hol');if(no.has(k))c.push('cnt');
+  if(k===st.start)c.push('start');if(k===st.end)c.push('end');
+  h+=`<div class="day ${c.join(' ')}" title="${esc(on)}">${d}${on?`<span class="hn">${esc(on)}</span>`:''}${no.has(k)?`<span class="no" style="animation-delay:${Math.min(no.get(k),40)*25}ms">${no.get(k)}</span>`:''}</div>`;
+ }
+ return h+'</div></div>';
+}
+function calc(){st.tab==='add'?calcAdd():calcCount()}
+
+function list(){
+ $('#hl').innerHTML=HOL[st.year].map(([md,n])=>{const d=parse(st.year+'-'+md),we=d.getDay()===0||d.getDay()===6;return `<li><span class="dt">${+md.slice(0,2)}월 ${+md.slice(3)}일</span><span class="w${we?' we':''}">${WD[d.getDay()]}</span><span>${esc(n)}</span><span class="tag">${n.startsWith('대체')?'대체':we?'주말과 겹침':''}</span></li>`}).join('');
+ document.querySelectorAll('#yr button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y===st.year));
+ const cs=[...co].sort((a,b)=>a.d.localeCompare(b.d));
+ $('#co').innerHTML=cs.length?cs.map(x=>{const d=parse(x.d);return `<li><span class="dt">${esc(x.d.slice(2).replaceAll('-','.'))}</span><span class="w">${WD[d.getDay()]}</span><span>${esc(x.n)}</span><button class="x" type="button" data-del="${esc(x.d)}" aria-label="지우기">×</button></li>`}).join(''):'<li><span style="grid-column:1/-1;color:var(--sub)">아직 넣은 휴무일이 없습니다</span></li>';
+}
+
+/* 이벤트 */
+const today=new Date();
+$('#aStart').value=ymd(today);$('#cStart').value=ymd(today);$('#cEnd').value=ymd(add(today,30));
+st.year=Math.min(MAXY,Math.max(MINY,today.getFullYear()+(today.getMonth()===11?1:0)));
+$('#pre').innerHTML=[3,5,7,10,14,20,30].map(n=>`<button type="button" data-n="${n}">${n}일</button>`).join('');
+$('#pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#aN').value=b.dataset.n;calc()};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#pAdd').hidden=st.tab!=='add';$('#pCount').hidden=st.tab!=='count';calc()};
+$('#dir').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.dir=+b.dataset.d;document.querySelectorAll('#dir button').forEach(x=>x.setAttribute('aria-pressed',x===b));calc()};
+['#aStart','#aN','#aInc','#cStart','#cEnd','#cInc'].forEach(s=>$(s).addEventListener('input',calc));
+$('#yr').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.year=+b.dataset.y;list()};
+$('#coForm').onsubmit=e=>{e.preventDefault();const d=$('#coDate').value;if(!parse(d))return;co=co.filter(x=>x.d!==d);co.push({d,n:$('#coName').value.trim()||'회사 휴무일'});saveCo();$('#coName').value='';list();calc()};
+$('#co').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;co=co.filter(x=>x.d!==b.dataset.del);saveCo();list();calc()};
+$('#res').addEventListener('click',async e=>{if(e.target.id!=='cp')return;try{await navigator.clipboard.writeText(copyText);e.target.textContent='복사했습니다'}catch(err){e.target.textContent='복사가 막혀 있습니다'}setTimeout(()=>{if(e.target.isConnected)e.target.textContent='결과 복사'},1600)});
+list();calc();
+}
+</script>
+</body>
+</html>
