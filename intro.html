@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강의 소개 . AI 채팅으로는 안 되는 일, 바이브코딩 업무 도구로</title>
+<meta name="description" content="직장인 대상 바이브코딩 강의. 공공데이터 API와 정해진 규칙으로 우리 팀 업무 도구를 직접 만들어 봅니다. 4시간 또는 2시간.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/fonts.css?v=2">
+<link rel="stylesheet" href="assets/app.css?v=3">
+<style>
+body{--display:'Paperlogy',var(--body)}
+.hero{padding-top:clamp(56px,9vw,120px);padding-bottom:clamp(40px,6vw,72px)}
+.hero h1{font-family:var(--display);font-size:clamp(38px,6vw,72px);font-weight:800;letter-spacing:-.04em;line-height:1.1;max-width:13em}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);max-width:36em}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:44px}
+.facts div{background:#fff;padding:20px 22px}
+.facts b{display:block;font-family:var(--display);font-size:clamp(26px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-bottom:8px}
+.facts span{font-size:13px;color:var(--muted)}
+.sec{padding:clamp(48px,7vw,96px) 0}
+.sec h2{font-family:var(--display);font-size:clamp(28px,3.6vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.2;margin:10px 0 14px}
+.sec h2 em{font-style:normal;color:var(--blue)}
+.sec .lead{max-width:40em}
+.pains{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+.pain{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+.pain .q{font-size:15px;color:var(--muted);margin-bottom:10px}
+.pain b{display:block;font-size:18px;line-height:1.4}
+.pain .a{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--blue);font-weight:600}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.tools h3{font-size:15px;color:var(--muted);margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.tools h3 i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tl{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;color:var(--ink);text-decoration:none;transition:box-shadow .2s,transform .2s}
+.tl:hover{box-shadow:var(--shadow);transform:translateY(-2px);text-decoration:none}
+.tl b{font-size:15px;display:block}.tl span{font-size:12.5px;color:var(--muted)}
+.tl .k{flex:none;font:700 11px/1 var(--body);padding:5px 8px;border-radius:8px;min-width:44px;text-align:center}
+.k-API{background:#e8f2fc;color:#0b5cad}.k-규칙{background:#fdf1df;color:#8a4b00}.k-공유{background:#e7f6ea;color:#1a7f37}.k-보안{background:#e6f4f3;color:#1f6f6c}
+.plans{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:28px;align-items:start}
+.plan{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+.plan.main{border:2px solid var(--blue);box-shadow:0 10px 30px rgba(0,117,222,.08)}
+.plan h3{font-family:var(--display);font-size:24px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.plan h3 small{font:600 13px var(--body);color:var(--blue)}
+.plan>p{color:var(--muted);font-size:14px;margin:0 0 14px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.steps li:before{content:counter(s,decimal-leading-zero);font-family:var(--display);font-weight:800;color:var(--blue);font-size:17px}
+.steps b{display:block;font-size:15.5px}.steps span{font-size:13.5px;color:var(--muted);line-height:1.5}
+.steps .lab{display:inline-block;font:700 11px/1 var(--body);background:#fff3e8;color:#b04a00;border-radius:6px;padding:4px 6px;margin-left:6px;vertical-align:2px}
+.gets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.get{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:24px}
+.get b{display:block;font-family:var(--display);font-size:20px;color:#fff;margin-bottom:8px}
+.get p{margin:0;color:#d9defc;font-size:15px;line-height:1.6}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:center;margin-top:24px}
+.who .card2{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px}
+.who .nm{font-family:var(--display);font-size:34px;font-weight:800;letter-spacing:-.02em}
+.who .nm small{font:600 15px var(--body);color:var(--muted);margin-left:8px}
+.who ul{margin:14px 0 0;padding:0;list-style:none}
+.who li{padding:8px 0 8px 20px;position:relative;font-size:16px}
+.who li:before{content:'';position:absolute;left:0;top:16px;width:9px;height:9px;border-radius:3px;background:var(--blue)}
+.fit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fit div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:15px}
+.fit b{display:block;margin-bottom:4px}
+.end{text-align:center}
+.end h2{margin-left:auto;margin-right:auto;max-width:18em}
+.end .ctas{justify-content:center}
+@media(max-width:900px){.facts,.pains{grid-template-columns:repeat(2,minmax(0,1fr))}.tools,.plans,.gets,.who{grid-template-columns:1fr}}
+@media(max-width:520px){.fit{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-font="pretendard">
+<header class="nav"><a class="home" href="index.html"><b>업무 도구 모음</b></a><nav><a href="#curri">커리큘럼</a><a href="index.html">도구 써 보기</a></nav></header>
+
+<section class="band hero">
+ <div class="wrap">
+  <span class="eyebrow rise">직장인 바이브코딩 강의</span>
+  <h1 class="rise d1">AI 채팅으로는 <em>안 되는 일</em><br>우리 팀 업무 도구로</h1>
+  <p class="lead rise d2">거래처 폐업 확인, 그날 환율로 정산, 연차와 실수령액 계산, 회의실 예약처럼 매주 반복하는 일을 공공데이터와 정해진 규칙으로 처리하는 작은 웹 도구로 바꿉니다. 코딩을 몰라도 AI에게 말로 부탁해서 만듭니다.</p>
+  <div class="ctas rise d3"><a class="btn main" href="index.html">완성된 도구 직접 써 보기 →</a><a class="btn" href="#curri">커리큘럼 보기</a></div>
+  <div class="facts rise d3">
+   <div><b>15개</b><span>바로 써 볼 수 있는 시연 도구</span></div>
+   <div><b>8곳</b><span>연결한 공공기관.서비스 API</span></div>
+   <div><b>4시간</b><span>기본 과정 (2시간 특강도 가능)</span></div>
+   <div><b>0원</b><span>무료 플랜만으로 운영</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec">
+ <div class="wrap">
+  <span class="eyebrow">왜 이 강의인가</span>
+  <h2>AI에게 물어봐도 <em>답이 안 나오는</em> 일이 있습니다</h2>
+  <p class="lead">AI 채팅은 글 다듬기와 아이디어에는 강하지만 오늘 기준 공공 자료, 회사 규정대로의 계산, 여럿이 같이 보는 기록에는 약합니다. 그 빈틈을 도구로 채우는 방법을 배웁니다.</p>
+  <div class="pains">
+   <div class="pain"><div class="q">거래처 300곳 중</div><b>오늘 폐업한 곳이 있나?</b><div class="a">국세청 자료를 실시간으로 조회</div></div>
+   <div class="pain"><div class="q">출장 영수증 정산</div><b>그날 환율이 얼마였지?</b><div class="a">수출입은행 고시 환율 자동 적용</div></div>
+   <div class="pain"><div class="q">신입 사원 질문</div><b>제 월급 실수령액은요?</b><div class="a">올해 요율 규칙으로 늘 같은 답</div></div>
+   <div class="pain"><div class="q">단톡방 엑셀 예약표</div><b>또 시간이 겹쳤어요</b><div class="a">모두가 같은 예약판을 보고 겹침 차단</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+ <div class="wrap">
+  <span class="eyebrow">강의에서 보여 드리는 도구</span>
+  <h2>모두 실제로 작동합니다. <em>지금 눌러 보세요</em></h2>
+  <div class="tools" id="tools"></div>
+ </div>
+</section>
+
+<section class="sec" id="curri" style="padding-top:0">
+ <div class="wrap">
+  <span class="eyebrow">커리큘럼</span>
+  <h2>생각을 바꾸고 직접 써 보고 <em>하나 만들어 갑니다</em></h2>
+  <div class="plans">
+   <div class="plan main">
+    <h3>기본 과정 <small>4시간 . 실습 3회</small></h3>
+    <p>도구를 직접 써 보고, API 키를 받아 보고, 규칙형 도구 하나를 만들어 갑니다.</p>
+    <ol class="steps">
+     <li><div><b>왜 앱인가</b><span>AI 채팅이 잘하는 일과 앱이 필요한 일 구분. 판단 기준 다섯 가지</span></div></li>
+     <li><div><b>도구가 일하는 방법</b><span>화면 . 서버 금고 . 기관 창구. 열쇠는 금고에 화면은 심부름만</span></div></li>
+     <li><div><b>도구 둘러보기</b><span class="lab">실습</span><span>부서별 도구를 내 업무 값으로 직접 써 보기</span></div></li>
+     <li><div><b>API 키 받는 법</b><span class="lab">실습</span><span>공공데이터포털 실제 화면으로 활용신청까지</span></div></li>
+     <li><div><b>키를 서버 금고에</b><span>Supabase 비밀값. 해도 되는 것과 안 되는 것</span></div></li>
+     <li><div><b>실제로 막혔던 일 다섯 가지</b><span>막혔을 때 AI에게 묻는 법</span></div></li>
+     <li><div><b>내 업무에서 찾기</b><span class="lab">실습</span><span>우리 팀 앱 아이디어 내기. 규칙형 도구 직접 만들기</span></div></li>
+    </ol>
+   </div>
+   <div class="plan">
+    <h3>특강 <small>2시간</small></h3>
+    <p>핵심 개념과 시연 위주로 줄인 과정입니다.</p>
+    <ol class="steps">
+     <li><div><b>왜 앱인가</b><span>판단 기준과 투표</span></div></li>
+     <li><div><b>도구가 일하는 방법</b><span>세 칸 그림 한 장</span></div></li>
+     <li><div><b>대표 도구 시연과 써 보기</b><span class="lab">실습</span><span>영업 . 인사 . 보안 도구 네 가지</span></div></li>
+     <li><div><b>키와 금고 한눈에</b><span>받는 곳과 지킬 것</span></div></li>
+     <li><div><b>우리 팀 앱 아이디어</b><span class="lab">실습</span><span>아이디어 내고 AI에게 부탁하는 문장 가져가기</span></div></li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>수강 후에 남는 것</h2>
+  <div class="gets">
+   <div class="get"><b>판단 기준</b><p>어떤 일을 AI 채팅에 맡기고 어떤 일을 도구로 만들지 스스로 가릅니다.</p></div>
+   <div class="get"><b>안전한 구조</b><p>API 키를 화면에 넣지 않고 서버 금고에 두는 방법을 압니다.</p></div>
+   <div class="get"><b>바로 쓰는 문장</b><p>내 업무 도구를 AI에게 부탁하는 문장과 막혔을 때 묻는 문장을 가져갑니다.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec">
+ <div class="wrap">
+  <span class="eyebrow">대상과 강사</span>
+  <h2>코딩을 몰라도 <em>반복 업무가 있는</em> 모든 직장인</h2>
+  <div class="who">
+   <div class="card2"><div class="nm">방서연<small>강사</small></div><ul><li>AIRE 빅데이터위원장</li><li>금융.경제 전문 강사</li><li>AI.AX 전문 강사</li></ul></div>
+   <div class="fit">
+    <div><b>영업.재무</b>거래처 관리, 입찰, 해외 결제 정산</div>
+    <div><b>인사.총무</b>연차, 급여 문의, 회의실.비품 관리</div>
+    <div><b>공통 업무</b>개인정보 가리기, 마감일 계산, 주소 정리</div>
+    <div><b>준비물</b>노트북 또는 휴대폰, 인터넷 연결</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="sec end" style="padding-top:0">
+ <div class="wrap">
+  <h2>먼저 도구를 <em>직접 눌러 보세요</em></h2>
+  <p class="lead" style="margin:0 auto">설명보다 한 번 써 보는 게 빠릅니다. 모든 도구는 무료로 공개되어 있습니다.</p>
+  <div class="ctas"><a class="btn main" href="index.html">도구 모음 열기 →</a></div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">시연 도구는 공공데이터포털, 국세청, 조달청, 금융위원회, 한국수출입은행, 행정안전부, 에어코리아, 네이버 API를 사용합니다. 각 자료의 저작권과 이용 조건은 제공 기관을 따릅니다.</div></footer>
+<script>
+const T=[["biz.html","거래처 휴폐업 일괄조회","국세청","API","영업.재무"],["dart.html","거래처 공시.재무 조회","금융위원회","API","영업.재무"],["bid.html","나라장터 입찰공고 알리미","조달청","API","영업.재무"],["fx.html","해외 결제 원화 환산","수출입은행","API","영업.재무"],["quote.html","견적서 자동 작성","계산 규칙","규칙","영업.재무"],
+["leave.html","연차 계산기","근로기준법","규칙","인사.총무"],["pay.html","실수령액 계산기","2026 요율","규칙","인사.총무"],["trip.html","출장비 정산 계산기","여비 규정","규칙","인사.총무"],["booking.html","회의실.비품 예약판","팀 공유","공유","인사.총무"],["https://claude.ai/artifact/97f7caEffD2fCVWLokpTEy","회의 할 일 추적판","팀 공유","공유","인사.총무"],
+["mask.html","개인정보 가림 도구","내 컴퓨터 안에서만","보안","공통 업무"],["addr.html","주소록 일괄 정리","행정안전부","API","공통 업무"],["bizday.html","영업일 계산기","관공서 공휴일","규칙","공통 업무"],["news.html","키워드 뉴스.트렌드","네이버","API","공통 업무"],["air.html","현장 대기질 알림","에어코리아","API","공통 업무"]];
+const G=[["영업.재무","var(--blue)"],["인사.총무","var(--teal)"],["공통 업무","var(--orange)"]];
+document.getElementById("tools").innerHTML=G.map(([g,c])=>`<div><h3><i style="background:${c}"></i>${g}</h3>${T.filter(t=>t[4]===g).map(t=>`<a class="tl" href="${t[0]}" ${t[0].startsWith("http")?'target="_blank" rel="noopener"':''}><span class="k k-${t[3]}">${t[3]}</span><div><b>${t[1]}</b><span>${t[2]}</span></div></a>`).join("")}</div>`).join("");
+</script>
+</body>
+</html>

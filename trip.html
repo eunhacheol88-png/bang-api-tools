@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>출장비 정산 계산기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/variable/woff2/SUIT-Variable.css">
+<link rel="stylesheet" href="assets/app.css?v=3">
+<style>
+
+body[data-font=suit]{--display:"SUIT Variable",var(--body)}
+.rules{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.rules .f{margin:0}
+.rules .in{font-variant-numeric:tabular-nums}
+.trips{display:grid;gap:12px;margin-top:16px}
+.trip{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:1.35fr 1.35fr 1.1fr 1.1fr repeat(6,minmax(0,1fr)) 36px;gap:10px;align-items:end}
+.trip .f{margin:0}.trip .f label{font-size:12px}
+.trip .wide{grid-column:span 2}
+.trip .x{border:0;background:#f1f0ee;border-radius:10px;height:42px;font-size:18px;color:var(--muted)}
+.trip .x:hover{background:#fdecea;color:#c0392b}
+.trip .calc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.trip .calc b{color:var(--ink)}
+.trip .calc .over{color:#c0392b;font-weight:700}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0}
+.sum div{background:#fff;padding:18px}
+.sum b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(24px,2.8vw,34px);letter-spacing:-.03em;line-height:1.05;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.sum span{font-size:12.5px;color:var(--muted)}
+.sum .hl b{color:var(--accent)}.sum .bad b{color:#c0392b}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.over td{background:#fff6f5}
+@media (max-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.trip{grid-template-columns:repeat(2,minmax(0,1fr))}.trip .wide{grid-column:span 2}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.nav,.why,.foot,.acts,.trip .x,#addRow,.rules-wrap{display:none!important}}
+
+</style>
+</head>
+<body data-font="suit" style="--accent:var(--orange)">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">출장비 정산 계산기</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero2">
+  <div>
+   <span class="eyebrow rise">여비 규정대로 . 한도 초과 자동 표시</span>
+   <h1 class="rise d1">출장비 정산 계산기</h1>
+   <p class="lead rise d2">출장 날짜와 영수증 금액만 넣으면 일비, 숙박.식대 한도, 자가용 거리를 회사 규정대로 계산해 정산표를 만들어 줍니다.</p>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+ <section class="panel lift rise d3 rules-wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><h2 style="margin:0;font-size:18px">우리 회사 여비 규정</h2><span class="hint">예시 숫자예요. 회사 규정으로 바꾸면 이 컴퓨터에 저장돼요</span></div>
+  <div class="rules">
+   <div class="f"><label for="rDay">일비 (하루)</label><input class="in" id="rDay" inputmode="numeric"></div>
+   <div class="f"><label for="rStay">숙박비 한도 (1박)</label><input class="in" id="rStay" inputmode="numeric"></div>
+   <div class="f"><label for="rMeal">식대 한도 (1끼)</label><input class="in" id="rMeal" inputmode="numeric"></div>
+   <div class="f"><label for="rKm">자가용 (1km)</label><input class="in" id="rKm" inputmode="numeric"></div>
+   <div class="f"><label for="rDayTrip">당일 출장 일비</label><div class="seg" id="rDT"><button type="button" data-v="full" aria-pressed="true">전액</button><button type="button" data-v="half" aria-pressed="false">절반</button></div></div>
+  </div>
+ </section>
+ <div class="trips" id="trips"></div>
+ <div class="acts" style="margin-top:12px"><button class="btn" id="addRow" type="button">+ 출장 한 건 더</button><button class="btn" id="sample" type="button">예시 넣기</button><button class="btn" id="clear" type="button">모두 지우기</button></div>
+ <div class="sum" id="sum"></div>
+ <section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><h2 style="margin:0;font-size:18px">정산표</h2><div class="acts"><button class="btn main" id="xl" type="button">엑셀로 내려받기</button><button class="btn" id="pr" type="button">인쇄</button></div></div>
+  <div style="overflow:auto"><table class="tbl" id="tbl"></table></div>
+ </section>
+</div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI에게 물어보면 안 되는 이유</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>우리 회사 여비 규정을 모름</li><li>한도 초과 계산을 건마다 다르게 함</li><li>정산표 양식이 매번 달라짐</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>규정 숫자를 한 번 넣으면 늘 같은 계산</li><li>한도 넘은 금액을 빨갛게 표시</li><li>같은 모양 정산표를 엑셀로 저장</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">규정 숫자는 예시입니다. 회사 여비 규정(일비, 숙박.식대 한도, 자가용 단가)으로 바꿔 쓰세요. 입력한 내용은 이 컴퓨터 브라우저에만 저장되고 어디로도 보내지 않습니다.</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/api.js?v=3"></script>
+<script>
+{
+
+const num = s => +String(s ?? "").replace(/[^0-9.]/g,"") || 0;
+const won = n => Math.round(n).toLocaleString("ko-KR");
+const DEF = {day:20000, stay:70000, meal:10000, km:200, dt:"full"};
+let R = Object.assign({}, DEF, store.get("trip_rules", {}));
+let T = store.get("trip_rows", null);
+const blank = () => ({from:"", to:"", place:"", tr:0, km:0, stay:0, nights:"", meals:0, mealAmt:0, etc:0});
+if(!T || !T.length) T = [blank()];
+function save(){ store.set("trip_rules", R); store.set("trip_rows", T); }
+const ids = {rDay:"day", rStay:"stay", rMeal:"meal", rKm:"km"};
+for(const [id,k] of Object.entries(ids)){ const el=$("#"+id); el.value = won(R[k]); el.oninput = () => { R[k] = num(el.value); save(); calc(); }; el.onblur = () => el.value = won(R[k]); }
+document.querySelectorAll("#rDT button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.v===R.dt); b.onclick = () => { R.dt = b.dataset.v; document.querySelectorAll("#rDT button").forEach(x=>x.setAttribute("aria-pressed", x===b)); save(); calc(); }; });
+function days(t){ if(!t.from) return 0; const a=new Date(t.from), b=new Date(t.to||t.from); const d=Math.round((b-a)/864e5)+1; return d>0? d : 0; }
+function one(t){
+  const d = days(t); const n = t.nights===""||t.nights==null ? Math.max(0,d-1) : num(t.nights);
+  const perDiem = d===1 && R.dt==="half" ? R.day/2 : R.day*d;
+  const car = num(t.km)*R.km;
+  const stayOk = Math.min(num(t.stay), n*R.stay);
+  const mealOk = Math.min(num(t.mealAmt), num(t.meals)*R.meal);
+  const over = (num(t.stay)-stayOk) + (num(t.mealAmt)-mealOk);
+  const pay = perDiem + num(t.tr) + car + stayOk + mealOk + num(t.etc);
+  return {d, n, perDiem, car, stayOk, mealOk, over, pay, spent: num(t.tr)+car+num(t.stay)+num(t.mealAmt)+num(t.etc)};
+}
+const F = [["from","출발일","date"],["to","돌아온 날","date"],["place","출장지","text","wide"],["tr","교통비 (영수증)","won"],["km","자가용 km","n"],["stay","숙박비 (영수증)","won"],["meals","식사 끼니 수","n"],["mealAmt","식대 (영수증)","won"],["etc","기타 (주차.통행료)","won"]];
+function draw(){
+  $("#trips").innerHTML = T.map((t,i)=>`<div class="trip" data-i="${i}">${F.map(([k,l,ty,c])=>`<div class="f ${c||""}"><label>${l}</label><input class="in" data-k="${k}" ${ty==="date"?'type="date"':'inputmode="numeric"'} value="${esc(ty==="won"? (t[k]?won(t[k]):"") : (t[k]||""))}" ${ty==="text"?'placeholder="예: 부산 거래처"':''}></div>`).join("")}<button class="x" type="button" title="이 출장 지우기" data-del="${i}">×</button><div class="calc"></div></div>`).join("");
+  document.querySelectorAll(".trip input").forEach(el => {
+    const i = +el.closest(".trip").dataset.i, k = el.dataset.k;
+    el.oninput = () => { T[i][k] = (k==="from"||k==="to"||k==="place") ? el.value : num(el.value); if(k==="from" && !T[i].to){ T[i].to = el.value; el.closest(".trip").querySelector('[data-k="to"]').value = el.value; } save(); calc(); };
+    if(["tr","stay","mealAmt","etc"].includes(k)) el.onblur = () => el.value = T[i][k] ? won(T[i][k]) : "";
+  });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { T.splice(+b.dataset.del,1); if(!T.length) T=[blank()]; save(); draw(); calc(); });
+}
+let last = [];
+function calc(){
+  last = T.map(one);
+  document.querySelectorAll(".trip").forEach((el,i) => { const c = last[i]; el.querySelector(".calc").innerHTML = c.d ? `<span>${c.d}일 . ${c.n}박</span><span>일비 <b>${won(c.perDiem)}</b></span>${c.car?`<span>자가용 <b>${won(c.car)}</b></span>`:""}<span>숙박 인정 <b>${won(c.stayOk)}</b></span><span>식대 인정 <b>${won(c.mealOk)}</b></span>${c.over>0?`<span class="over">한도 초과 ${won(c.over)}원 (본인 부담)</span>`:""}<span>지급 <b>${won(c.pay)}원</b></span>` : `<span>출발일을 넣어 주세요</span>`; });
+  const S = k => last.reduce((a,c)=>a+c[k],0);
+  $("#sum").innerHTML = `<div><b>${T.filter((t,i)=>last[i].d).length}건</b><span>출장 . 모두 ${S("d")}일</span></div><div><b>${won(S("spent"))}원</b><span>쓴 돈 (영수증 + 자가용)</span></div><div class="hl"><b>${won(S("pay"))}원</b><span>회사가 지급할 돈 (일비 포함)</span></div><div class="${S("over")>0?"bad":""}"><b>${won(S("over"))}원</b><span>한도 초과 (본인 부담)</span></div>`;
+  const H = ["출장지","기간","일수","일비","교통비","자가용","숙박 인정","식대 인정","기타","한도 초과","지급액"];
+  const rows = T.map((t,i)=>[t.place||"-", t.from? (t.from===t.to||!t.to? t.from : t.from+" ~ "+t.to) : "-", last[i].d, last[i].perDiem, num(t.tr), last[i].car, last[i].stayOk, last[i].mealOk, num(t.etc), last[i].over, last[i].pay]).filter((r,i)=>last[i].d);
+  const tot = ["합계","",S("d"),S("perDiem"),T.reduce((a,t,i)=>a+(last[i].d?num(t.tr):0),0),S("car"),S("stayOk"),S("mealOk"),T.reduce((a,t,i)=>a+(last[i].d?num(t.etc):0),0),S("over"),S("pay")];
+  $("#tbl").innerHTML = `<thead><tr>${H.map((h,j)=>`<th class="${j>1?"n":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr class="${r[9]>0?"over":""}">${r.map((v,j)=>`<td class="${j>1?"n":""}">${j>2&&typeof v==="number"?won(v):esc(v)}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="11" style="color:var(--muted)">출장을 넣으면 여기 정산표가 생겨요</td></tr>`}</tbody>${rows.length?`<tfoot><tr>${tot.map((v,j)=>`<th class="${j>1?"n":""}">${j>2&&typeof v==="number"?won(v):esc(v)}</th>`).join("")}</tr></tfoot>`:""}`;
+  window._rows = [H, ...rows, ...(rows.length?[tot]:[])];
+}
+$("#addRow").onclick = () => { T.push(blank()); save(); draw(); calc(); };
+$("#clear").onclick = () => { if(confirm("출장 목록을 모두 지울까요?")){ T=[blank()]; save(); draw(); calc(); } };
+$("#sample").onclick = () => { const d=new Date(), f=x=>{const y=new Date(d); y.setDate(d.getDate()+x); return y.toISOString().slice(0,10)};
+  T=[{from:f(-9),to:f(-8),place:"부산 거래처 미팅",tr:119800,km:0,stay:85000,nights:"",meals:3,mealAmt:42000,etc:0},{from:f(-3),to:f(-3),place:"대전 공장 점검",tr:0,km:320,stay:0,nights:"",meals:1,mealAmt:9000,etc:6000}]; save(); draw(); calc(); };
+$("#xl").onclick = () => saveXlsx("출장비정산_"+new Date().toISOString().slice(0,10)+".xlsx", window._rows);
+$("#pr").onclick = () => print();
+draw(); calc();
+
+}
+</script>
+</body>
+</html>
