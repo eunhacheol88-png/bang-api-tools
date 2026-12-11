@@ -193,8 +193,9 @@ function card(s){
   const head = `<div class="site-h"><div><h2>${esc(s.name)}<span class="typ">${s.ty === "event" ? "야외 행사" : "옥외 작업"}</span></h2><div class="sub">${esc(PLACES[s.pl][0])} . ${String(s.f).padStart(2,"0")}시~${String(s.t).padStart(2,"0")}시</div></div>`;
   if(w.err) return `<article class="site" data-id="${s.id}">${head}<button class="btn" data-rm type="button">빼기</button></div><p class="msg err" style="margin:16px 20px">${esc(w.err)}</p></article>`;
   const days = [...new Set(w.list.map(x => x.date))].slice(0,3);
-  if(!DAY[s.id] || !days.includes(DAY[s.id])) DAY[s.id] = days[0];
-  const jd = Object.fromEntries(days.map(d => [d, judge(s, d)])), J = jd[DAY[s.id]];
+  const jd = Object.fromEntries(days.map(d => [d, judge(s, d)]));
+  if(!DAY[s.id] || !days.includes(DAY[s.id])) DAY[s.id] = days.find(d => jd[d].win.length) || days[0];
+  const J = jd[DAY[s.id]];
   const EM = ["✅","⚠️","⛔"], TX = ["평소대로 진행해도 돼요","대비하고 진행하세요","일정이나 장소를 바꾸는 게 좋아요"], CL = ["ok","warn","bad"];
   const a = airOf(s), dustAct = a && Math.max(pmG(a.pm10,"pm10"), pmG(a.pm25,"pm25")) >= R.dust;
   const acts = J.acts.concat(dustAct ? [`<b>마스크(KF94 등) 지급</b>, 무리한 작업 줄이기 (지금 미세먼지 ${GN[Math.max(pmG(a.pm10,"pm10"), pmG(a.pm25,"pm25"))]})`] : []);
