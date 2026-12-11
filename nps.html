@@ -107,7 +107,7 @@ async function detail(g){
     const L = T[T.length-1], x = L.det, n = +x.jnngpCnt || 0, amt = +x.crrmmNtcAmt || 0, m = L.mon;
     const avg = n ? amt / n / RATE(L.ym) : 0;
     const first = T[0], dn = n - (+first.det.jnngpCnt || 0);
-    const mx = Math.max(...T.map(t => +t.det.jnngpCnt || 0), 1);
+    const cs = T.map(t => +t.det.jnngpCnt || 0), mx = Math.max(...cs), mn = Math.min(...cs);
     const ad = x.adptDt && x.adptDt.length === 8 ? `${x.adptDt.slice(0,4)}.${x.adptDt.slice(4,6)}.${x.adptDt.slice(6)}` : "-";
     $("#out").innerHTML = `<div class="card">
       <h2>${esc(x.wkplNm || g[0].wkplNm)}</h2><div class="hint">${esc(x.vldtVlKrnNm || "")} . 국민연금 가입 ${ad} . 기준 ${ymTxt(L.ym)}</div>
@@ -115,7 +115,7 @@ async function detail(g){
        <div><b class="${dn>=0?"":"neg"}">${T.length>1 ? (dn>=0?"+":"") + won(dn) + "명" : "-"}</b><span>${T.length>1 ? ymTxt(first.ym) + "보다" : "비교할 달이 없음"}</span></div>
        <div><b>${m ? "+" + won(m.nwAcqzrCnt||0) + " / −" + won(m.lssJnngpCnt||0) : "-"}</b><span>${ymTxt(L.ym)} 들어오고 나간 사람</span></div>
        <div><b>${avg ? "약 " + won(avg/10000) + "만 원" : "-"}</b><span>1인 월 신고 소득 (추정)</span></div></div>
-      ${T.length > 1 ? `<h3 style="font-size:15px;margin:6px 0 10px">달마다 직원 수</h3><div style="display:grid;gap:6px">${T.map(t => { const c = +t.det.jnngpCnt || 0; return `<div style="display:grid;grid-template-columns:90px 1fr 70px;gap:10px;align-items:center;font-size:13.5px"><span class="hint">${ymTxt(t.ym)}</span><div style="height:12px;border-radius:999px;background:#f1f0ee;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(3, c/mx*100)}%;background:var(--accent);border-radius:999px"></i></div><b style="text-align:right">${won(c)}명</b></div>`; }).join("")}</div>` : ""}
+      ${T.length > 1 ? `<h3 style="font-size:15px;margin:6px 0 10px">달마다 직원 수 <span class="hint">(가장 적은 달과 많은 달 차이를 키워서 보여 줘요)</span></h3><div style="display:grid;gap:6px">${T.map(t => { const c = +t.det.jnngpCnt || 0; return `<div style="display:grid;grid-template-columns:90px 1fr 70px;gap:10px;align-items:center;font-size:13.5px"><span class="hint">${ymTxt(t.ym)}</span><div style="height:12px;border-radius:999px;background:#f1f0ee;overflow:hidden"><i style="display:block;height:100%;width:${mx===mn ? 60 : 25 + (c-mn)/(mx-mn)*75}%;background:var(--accent);border-radius:999px"></i></div><b style="text-align:right">${won(c)}명</b></div>`; }).join("")}</div>` : ""}
       <div class="note">출처: 국민연금공단 국민연금 가입 사업장 내역 (공공데이터포털). 직원 수는 국민연금에 가입한 사람만 세므로 실제 인원과 다를 수 있어요.<br>1인 월 신고 소득 추정 = 그달 고지 보험료 ÷ 가입자 수 ÷ 보험료율 ${(RATE(L.ym)*100).toFixed(1)}%. 신고 소득 상한이 월 ${won(CAP/10000)}만 원이라 고소득 회사는 실제보다 낮게 나와요. 참고용으로만 보세요.</div>
     </div>`;
     $("#out").scrollIntoView({behavior:"smooth", block:"start"});
