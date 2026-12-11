@@ -1,0 +1,206 @@
+/* 도구마다 다른 디자인: getdesign.md DESIGN.md 토큰 + 눈누 글꼴 (assets/fonts 에 직접 둠) */
+@font-face{font-family:'GongGothicMedium';src:url('fonts/gonggothicmedium-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'RIDIBatang';src:url('fonts/ridibatang-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'KOTRA_GOTHIC';src:url('fonts/kotragothic-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'MaruBuri';src:url('fonts/maruburi-regular-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'SBAggroB';src:url('fonts/sbaggrob-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'ONE-Mobile-Title';src:url('fonts/one-mobile-title-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'NanumSquareNeo';src:url('fonts/nanumsquareneo-variable-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'NEXON Lv2 Gothic';src:url('fonts/nexon-lv2-gothic-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'NanumSquareRound';src:url('fonts/nanumsquareround-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'paybooc-Bold';src:url('fonts/paybooc-bold-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'LINESeedKR-Bd';src:url('fonts/lineseedkr-bd-700.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'SeoulNamsanM';src:url('fonts/seoulnamsanm-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'TmoneyRoundWindExtraBold';src:url('fonts/tmoneyroundwindextrabold-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Chosunilbo_myungjo';src:url('fonts/chosunilbomyungjo-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'KoPub Batang';src:url('fonts/kopub-batang-700.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Cafe24Ssurround';src:url('fonts/cafe24ssurround-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Gmarket Sans Local';src:url('fonts/gmarketsansmedium-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+/* uber: Uber DESIGN.md + GongGothicMedium */
+html body[data-theme=uber]{--canvas:#ffffff;--paper:#ffffff;--line:#e2e2e2;--line-strong:#cfcfcf;--ink:#000000;--ink2:#1f1f1f;--muted:#5e5e5e;--faint:#afafaf;
+ --blue:#000000;--blue-press:#282828;--blue-soft:#efefef;--on-accent:#ffffff;--link:#000000;--focus:#000000;--check:#000000;--night:#000000;--accent:#000000!important;
+ --none-soft:color-mix(in srgb,#000000 6%,#ffffff);--seg:color-mix(in srgb,#000000 7%,#ffffff);--hover:color-mix(in srgb,#000000 3%,#ffffff);--zebra:color-mix(in srgb,#000000 1.5%,#ffffff);
+ --r-card:14px;--r-btn:999px;--r-main:999px;--r-in:8px;--h1w:400;--h1ls:-.02em;--display:'GongGothicMedium',var(--body)}
+html body[data-theme=uber]{background:#ffffff}
+html:has(body[data-theme=uber]){background:#ffffff}
+html body[data-theme=uber] .nav b::before{background:#000000;box-shadow:inset -7px -7px 0 #000000}
+
+/* anthropic: Anthropic DESIGN.md + RIDIBatang */
+html body[data-theme=anthropic]{--canvas:#faf9f5;--paper:#ffffff;--line:#dedcd1;--line-strong:#c2c0b6;--ink:#141413;--ink2:#30302e;--muted:#5e5d59;--faint:#87867f;
+ --blue:#141413;--blue-press:#30302e;--blue-soft:#e8e6dc;--on-accent:#faf9f5;--link:#141413;--focus:#141413;--check:#141413;--night:#141413;--accent:#cc785c!important;
+ --none-soft:color-mix(in srgb,#141413 6%,#ffffff);--seg:color-mix(in srgb,#141413 7%,#faf9f5);--hover:color-mix(in srgb,#141413 3%,#ffffff);--zebra:color-mix(in srgb,#141413 1.5%,#ffffff);
+ --r-card:8px;--r-btn:999px;--r-main:999px;--r-in:8px;--h1w:400;--h1ls:-.02em;--display:'RIDIBatang',var(--body)}
+html body[data-theme=anthropic]{background:#faf9f5}
+html:has(body[data-theme=anthropic]){background:#faf9f5}
+html body[data-theme=anthropic] .nav b::before{background:#141413;box-shadow:inset -7px -7px 0 #cc785c}
+
+/* claude: Claude DESIGN.md + RIDIBatang */
+html body[data-theme=claude]{--canvas:#faf9f5;--paper:#ffffff;--line:#e6dfd8;--line-strong:#d6cfc6;--ink:#141413;--ink2:#252523;--muted:#6c6a64;--faint:#8e8b82;
+ --blue:#cc785c;--blue-press:#a9583e;--blue-soft:#f5f0e8;--on-accent:#ffffff;--link:#a9583e;--focus:#a9583e;--check:#cc785c;--night:#181715;--accent:#cc785c!important;
+ --none-soft:color-mix(in srgb,#141413 6%,#ffffff);--seg:color-mix(in srgb,#141413 7%,#faf9f5);--hover:color-mix(in srgb,#141413 3%,#ffffff);--zebra:color-mix(in srgb,#141413 1.5%,#ffffff);
+ --r-card:12px;--r-btn:8px;--r-main:8px;--r-in:8px;--h1w:400;--h1ls:-.02em;--display:'RIDIBatang',var(--body)}
+html body[data-theme=claude]{background:#faf9f5}
+html:has(body[data-theme=claude]){background:#faf9f5}
+html body[data-theme=claude] .nav b::before{background:#141413;box-shadow:inset -7px -7px 0 #cc785c}
+
+/* ibm: IBM DESIGN.md + KOTRA_GOTHIC */
+html body[data-theme=ibm]{--canvas:#f4f4f4;--paper:#ffffff;--line:#e0e0e0;--line-strong:#8d8d8d;--ink:#161616;--ink2:#262626;--muted:#525252;--faint:#8c8c8c;
+ --blue:#0f62fe;--blue-press:#0043ce;--blue-soft:#edf5ff;--on-accent:#ffffff;--link:#0f62fe;--focus:#0f62fe;--check:#0f62fe;--night:#161616;--accent:#0f62fe!important;
+ --none-soft:color-mix(in srgb,#161616 6%,#ffffff);--seg:color-mix(in srgb,#161616 7%,#f4f4f4);--hover:color-mix(in srgb,#161616 3%,#ffffff);--zebra:color-mix(in srgb,#161616 1.5%,#ffffff);
+ --r-card:0px;--r-btn:0px;--r-main:0px;--r-in:0px;--h1w:400;--h1ls:0;--display:'KOTRA_GOTHIC',var(--body)}
+html body[data-theme=ibm]{background:#f4f4f4}
+html:has(body[data-theme=ibm]){background:#f4f4f4}
+html body[data-theme=ibm] .nav b::before{background:#161616;box-shadow:inset -7px -7px 0 #0f62fe}
+
+/* mercury: Mercury DESIGN.md + MaruBuri */
+html body[data-theme=mercury]{--canvas:#fbfcfd;--paper:#ffffff;--line:#e7e7ee;--line-strong:#cfcfd8;--ink:#28253b;--ink2:#3c3856;--muted:#70707d;--faint:#9a9aa6;
+ --blue:#5266eb;--blue-press:#3f50c9;--blue-soft:#edecfb;--on-accent:#ffffff;--link:#5266eb;--focus:#5266eb;--check:#5266eb;--night:#171721;--accent:#5266eb!important;
+ --none-soft:color-mix(in srgb,#28253b 6%,#ffffff);--seg:color-mix(in srgb,#28253b 7%,#fbfcfd);--hover:color-mix(in srgb,#28253b 3%,#ffffff);--zebra:color-mix(in srgb,#28253b 1.5%,#ffffff);
+ --r-card:12px;--r-btn:8px;--r-main:999px;--r-in:8px;--h1w:700;--h1ls:-.03em;--display:'MaruBuri',var(--body)}
+html body[data-theme=mercury]{background:#fbfcfd}
+html:has(body[data-theme=mercury]){background:#fbfcfd}
+html body[data-theme=mercury] .nav b::before{background:#28253b;box-shadow:inset -7px -7px 0 #5266eb}
+
+/* monday: monday.com DESIGN.md + SBAggroB */
+html body[data-theme=monday]{--canvas:#f6f7fb;--paper:#ffffff;--line:#d0d4e4;--line-strong:#c3c6d4;--ink:#323338;--ink2:#323338;--muted:#535768;--faint:#808080;
+ --blue:#6161ff;--blue-press:#5555df;--blue-soft:#dbdbff;--on-accent:#ffffff;--link:#0073ea;--focus:#0073ea;--check:#6161ff;--night:#323338;--accent:#6161ff!important;
+ --none-soft:color-mix(in srgb,#323338 6%,#ffffff);--seg:color-mix(in srgb,#323338 7%,#f6f7fb);--hover:color-mix(in srgb,#323338 3%,#ffffff);--zebra:color-mix(in srgb,#323338 1.5%,#ffffff);
+ --r-card:16px;--r-btn:8px;--r-main:40px;--r-in:8px;--h1w:400;--h1ls:-.02em;--display:'SBAggroB',var(--body)}
+html body[data-theme=monday]{background:#f6f7fb}
+html:has(body[data-theme=monday]){background:#f6f7fb}
+html body[data-theme=monday] .nav b::before{background:#323338;box-shadow:inset -7px -7px 0 #6161ff}
+
+/* wise: Wise DESIGN.md + ONE-Mobile-Title */
+html body[data-theme=wise]{--canvas:#f2f5ef;--paper:#ffffff;--line:#dfe3da;--line-strong:#c5cbc0;--ink:#0e0f0c;--ink2:#163300;--muted:#454745;--faint:#868685;
+ --blue:#9fe870;--blue-press:#80d64f;--blue-soft:#e2f6d5;--on-accent:#163300;--link:#163300;--focus:#163300;--check:#163300;--night:#163300;--accent:#2f6b0f!important;
+ --none-soft:color-mix(in srgb,#0e0f0c 6%,#ffffff);--seg:color-mix(in srgb,#0e0f0c 7%,#f2f5ef);--hover:color-mix(in srgb,#0e0f0c 3%,#ffffff);--zebra:color-mix(in srgb,#0e0f0c 1.5%,#ffffff);
+ --r-card:24px;--r-btn:999px;--r-main:999px;--r-in:12px;--h1w:400;--h1ls:-.02em;--display:'ONE-Mobile-Title',var(--body)}
+html body[data-theme=wise]{background:#f2f5ef}
+html:has(body[data-theme=wise]){background:#f2f5ef}
+html body[data-theme=wise] .nav b::before{background:#0e0f0c;box-shadow:inset -7px -7px 0 #2f6b0f}
+
+/* stripe: Stripe DESIGN.md + NanumSquareNeo */
+html body[data-theme=stripe]{--canvas:#f6f9fc;--paper:#ffffff;--line:#e3e8ee;--line-strong:#a8c3de;--ink:#0d253d;--ink2:#273951;--muted:#64748d;--faint:#8a9bb0;
+ --blue:#533afd;--blue-press:#4434d4;--blue-soft:#ecebff;--on-accent:#ffffff;--link:#533afd;--focus:#533afd;--check:#533afd;--night:#1c1e54;--accent:#533afd!important;
+ --none-soft:color-mix(in srgb,#0d253d 6%,#ffffff);--seg:color-mix(in srgb,#0d253d 7%,#f6f9fc);--hover:color-mix(in srgb,#0d253d 3%,#ffffff);--zebra:color-mix(in srgb,#0d253d 1.5%,#ffffff);
+ --r-card:12px;--r-btn:6px;--r-main:999px;--r-in:6px;--h1w:800;--h1ls:-.03em;--display:'NanumSquareNeo',var(--body)}
+html body[data-theme=stripe]{background:#f6f9fc}
+html:has(body[data-theme=stripe]){background:#f6f9fc}
+html body[data-theme=stripe] .nav b::before{background:#0d253d;box-shadow:inset -7px -7px 0 #533afd}
+
+/* mixpanel: Mixpanel DESIGN.md + NEXON Lv2 Gothic */
+html body[data-theme=mixpanel]{--canvas:#fafafa;--paper:#ffffff;--line:#eaeaea;--line-strong:#cccccc;--ink:#1f2023;--ink2:#1f2023;--muted:#4b4b4b;--faint:#8f8f91;
+ --blue:#1f2023;--blue-press:#000000;--blue-soft:#ede8ff;--on-accent:#ffffff;--link:#7856ff;--focus:#7856ff;--check:#1f2023;--night:#150040;--accent:#7856ff!important;
+ --none-soft:color-mix(in srgb,#1f2023 6%,#ffffff);--seg:color-mix(in srgb,#1f2023 7%,#fafafa);--hover:color-mix(in srgb,#1f2023 3%,#ffffff);--zebra:color-mix(in srgb,#1f2023 1.5%,#ffffff);
+ --r-card:16px;--r-btn:999px;--r-main:999px;--r-in:10px;--h1w:700;--h1ls:-.02em;--display:'NEXON Lv2 Gothic',var(--body)}
+html body[data-theme=mixpanel]{background:#fafafa}
+html:has(body[data-theme=mixpanel]){background:#fafafa}
+html body[data-theme=mixpanel] .nav b::before{background:#1f2023;box-shadow:inset -7px -7px 0 #7856ff}
+
+/* basecamp: Basecamp DESIGN.md + NanumSquareRound */
+html body[data-theme=basecamp]{--canvas:#f5faf6;--paper:#ffffff;--line:#eaebec;--line-strong:#d2d6d8;--ink:#29353c;--ink2:#1b2930;--muted:#6d767b;--faint:#9aa1a5;
+ --blue:#2377d2;--blue-press:#1b62b0;--blue-soft:#e4eef9;--on-accent:#ffffff;--link:#2377d2;--focus:#2377d2;--check:#2377d2;--night:#1b2930;--accent:#2377d2!important;
+ --none-soft:color-mix(in srgb,#29353c 6%,#ffffff);--seg:color-mix(in srgb,#29353c 7%,#f5faf6);--hover:color-mix(in srgb,#29353c 3%,#ffffff);--zebra:color-mix(in srgb,#29353c 1.5%,#ffffff);
+ --r-card:8px;--r-btn:6px;--r-main:6px;--r-in:6px;--h1w:800;--h1ls:-.02em;--display:'NanumSquareRound',var(--body)}
+html body[data-theme=basecamp]{background:#f5faf6}
+html:has(body[data-theme=basecamp]){background:#f5faf6}
+html body[data-theme=basecamp] .nav b::before{background:#29353c;box-shadow:inset -7px -7px 0 #2377d2}
+
+/* revolut: Revolut DESIGN.md + paybooc-Bold */
+html body[data-theme=revolut]{--canvas:#f4f4f4;--paper:#ffffff;--line:#e2e2e7;--line-strong:#c9c9cd;--ink:#191c1f;--ink2:#1f2226;--muted:#505a63;--faint:#8d969e;
+ --blue:#494fdf;--blue-press:#3a40c4;--blue-soft:#eceefe;--on-accent:#ffffff;--link:#494fdf;--focus:#494fdf;--check:#494fdf;--night:#000000;--accent:#494fdf!important;
+ --none-soft:color-mix(in srgb,#191c1f 6%,#ffffff);--seg:color-mix(in srgb,#191c1f 7%,#f4f4f4);--hover:color-mix(in srgb,#191c1f 3%,#ffffff);--zebra:color-mix(in srgb,#191c1f 1.5%,#ffffff);
+ --r-card:20px;--r-btn:999px;--r-main:999px;--r-in:12px;--h1w:400;--h1ls:-.02em;--display:'paybooc-Bold',var(--body)}
+html body[data-theme=revolut]{background:#f4f4f4}
+html:has(body[data-theme=revolut]){background:#f4f4f4}
+html body[data-theme=revolut] .nav b::before{background:#191c1f;box-shadow:inset -7px -7px 0 #494fdf}
+
+/* cal: Cal.com DESIGN.md + Wanted Sans Variable */
+html body[data-theme=cal]{--canvas:#f8f9fa;--paper:#ffffff;--line:#e5e7eb;--line-strong:#d1d5db;--ink:#111111;--ink2:#242424;--muted:#6b7280;--faint:#898989;
+ --blue:#111111;--blue-press:#242424;--blue-soft:#f3f4f6;--on-accent:#ffffff;--link:#111111;--focus:#111111;--check:#111111;--night:#101010;--accent:#3b82f6!important;
+ --none-soft:color-mix(in srgb,#111111 6%,#ffffff);--seg:color-mix(in srgb,#111111 7%,#f8f9fa);--hover:color-mix(in srgb,#111111 3%,#ffffff);--zebra:color-mix(in srgb,#111111 1.5%,#ffffff);
+ --r-card:12px;--r-btn:8px;--r-main:8px;--r-in:8px;--h1w:800;--h1ls:-.035em;--display:'Wanted Sans Variable',var(--body)}
+html body[data-theme=cal]{background:#f8f9fa}
+html:has(body[data-theme=cal]){background:#f8f9fa}
+html body[data-theme=cal] .nav b::before{background:#111111;box-shadow:inset -7px -7px 0 #3b82f6}
+
+/* ramp: Ramp DESIGN.md + Pretendard Variable */
+html body[data-theme=ramp]{--canvas:#f4f2f0;--paper:#ffffff;--line:#dfdddb;--line-strong:#d2cecb;--ink:#0c0a08;--ink2:#1a1919;--muted:#6d6c6b;--faint:#a09e9c;
+ --blue:#e4f222;--blue-press:#d4e20f;--blue-soft:#f7fbc8;--on-accent:#0c0a08;--link:#0c0a08;--focus:#0c0a08;--check:#0c0a08;--night:#1a1919;--accent:#0c0a08!important;
+ --none-soft:color-mix(in srgb,#0c0a08 6%,#ffffff);--seg:color-mix(in srgb,#0c0a08 7%,#f4f2f0);--hover:color-mix(in srgb,#0c0a08 3%,#ffffff);--zebra:color-mix(in srgb,#0c0a08 1.5%,#ffffff);
+ --r-card:10px;--r-btn:8px;--r-main:8px;--r-in:6px;--h1w:400;--h1ls:-.03em;--display:'Pretendard Variable',var(--body)}
+html body[data-theme=ramp]{background:#f4f2f0}
+html:has(body[data-theme=ramp]){background:#f4f2f0}
+html body[data-theme=ramp] .nav b::before{background:#0c0a08;box-shadow:inset -7px -7px 0 #0c0a08}
+
+/* vercel: Vercel DESIGN.md + LINESeedKR-Bd */
+html body[data-theme=vercel]{--canvas:#fafafa;--paper:#ffffff;--line:#ebebeb;--line-strong:#d4d4d4;--ink:#171717;--ink2:#000000;--muted:#4d4d4d;--faint:#888888;
+ --blue:#171717;--blue-press:#000000;--blue-soft:#f5f5f5;--on-accent:#ffffff;--link:#0070f3;--focus:#0070f3;--check:#171717;--night:#000000;--accent:#0070f3!important;
+ --none-soft:color-mix(in srgb,#171717 6%,#ffffff);--seg:color-mix(in srgb,#171717 7%,#fafafa);--hover:color-mix(in srgb,#171717 3%,#ffffff);--zebra:color-mix(in srgb,#171717 1.5%,#ffffff);
+ --r-card:8px;--r-btn:6px;--r-main:6px;--r-in:6px;--h1w:700;--h1ls:-.04em;--display:'LINESeedKR-Bd',var(--body)}
+html body[data-theme=vercel]{background:#fafafa}
+html:has(body[data-theme=vercel]){background:#fafafa}
+html body[data-theme=vercel] .nav b::before{background:#171717;box-shadow:inset -7px -7px 0 #0070f3}
+
+/* airtable: Airtable DESIGN.md + SeoulNamsanM */
+html body[data-theme=airtable]{--canvas:#f8fafc;--paper:#ffffff;--line:#dddddd;--line-strong:#9297a0;--ink:#181d26;--ink2:#333840;--muted:#41454d;--faint:#7a7f88;
+ --blue:#181d26;--blue-press:#0d1218;--blue-soft:#e0e2e6;--on-accent:#ffffff;--link:#1b61c9;--focus:#1b61c9;--check:#181d26;--night:#0a2e0e;--accent:#aa2d00!important;
+ --none-soft:color-mix(in srgb,#181d26 6%,#ffffff);--seg:color-mix(in srgb,#181d26 7%,#f8fafc);--hover:color-mix(in srgb,#181d26 3%,#ffffff);--zebra:color-mix(in srgb,#181d26 1.5%,#ffffff);
+ --r-card:12px;--r-btn:6px;--r-main:12px;--r-in:6px;--h1w:400;--h1ls:-.02em;--display:'SeoulNamsanM',var(--body)}
+html body[data-theme=airtable]{background:#f8fafc}
+html:has(body[data-theme=airtable]){background:#f8fafc}
+html body[data-theme=airtable] .nav b::before{background:#181d26;box-shadow:inset -7px -7px 0 #aa2d00}
+
+/* todoist: Todoist DESIGN.md + TmoneyRoundWindExtraBold */
+html body[data-theme=todoist]{--canvas:#fefdfc;--paper:#ffffff;--line:#e4e4e4;--line-strong:#d8d7d6;--ink:#25221e;--ink2:#25221e;--muted:#6f6c69;--faint:#a09d9a;
+ --blue:#e34432;--blue-press:#c93624;--blue-soft:#ffefe5;--on-accent:#ffffff;--link:#0f66ae;--focus:#0f66ae;--check:#e34432;--night:#4a4743;--accent:#e34432!important;
+ --none-soft:color-mix(in srgb,#25221e 6%,#ffffff);--seg:color-mix(in srgb,#25221e 7%,#fefdfc);--hover:color-mix(in srgb,#25221e 3%,#ffffff);--zebra:color-mix(in srgb,#25221e 1.5%,#ffffff);
+ --r-card:15px;--r-btn:8px;--r-main:8px;--r-in:8px;--h1w:400;--h1ls:-.02em;--display:'TmoneyRoundWindExtraBold',var(--body)}
+html body[data-theme=todoist]{background:#fefdfc}
+html:has(body[data-theme=todoist]){background:#fefdfc}
+html body[data-theme=todoist] .nav b::before{background:#25221e;box-shadow:inset -7px -7px 0 #e34432}
+html body[data-theme=todoist] .btn.main,html body[data-theme=todoist] .btn.blue{box-shadow:0 3px 0 #ffb399}
+/* wired: WIRED DESIGN.md + Chosunilbo_myungjo */
+html body[data-theme=wired]{--canvas:#ffffff;--paper:#ffffff;--line:#e0e0e0;--line-strong:#000000;--ink:#000000;--ink2:#1a1a1a;--muted:#5e5e5e;--faint:#9e9e9e;
+ --blue:#000000;--blue-press:#1a1a1a;--blue-soft:#f5f5f5;--on-accent:#ffffff;--link:#057dbc;--focus:#057dbc;--check:#000000;--night:#000000;--accent:#000000!important;
+ --none-soft:color-mix(in srgb,#000000 6%,#ffffff);--seg:color-mix(in srgb,#000000 7%,#ffffff);--hover:color-mix(in srgb,#000000 3%,#ffffff);--zebra:color-mix(in srgb,#000000 1.5%,#ffffff);
+ --r-card:0px;--r-btn:0px;--r-main:0px;--r-in:0px;--h1w:400;--h1ls:-.02em;--display:'Chosunilbo_myungjo',var(--body)}
+html body[data-theme=wired]{background:#ffffff}
+html:has(body[data-theme=wired]){background:#ffffff}
+html body[data-theme=wired] .nav b::before{background:#000000;box-shadow:inset -7px -7px 0 #000000}
+html body[data-theme=wired] .panel,html body[data-theme=wired] .tbl{border-color:#000}
+/* oura: Oura DESIGN.md + KoPub Batang */
+html body[data-theme=oura]{--canvas:#f7f1e8;--paper:#ffffff;--line:#e1dcd3;--line-strong:#cfc8bc;--ink:#1c1b1a;--ink2:#39221e;--muted:#4a4741;--faint:#838280;
+ --blue:#2a72de;--blue-press:#1f5cba;--blue-soft:#e4ecfa;--on-accent:#ffffff;--link:#2a72de;--focus:#2a72de;--check:#2a72de;--night:#39221e;--accent:#af751b!important;
+ --none-soft:color-mix(in srgb,#1c1b1a 6%,#ffffff);--seg:color-mix(in srgb,#1c1b1a 7%,#f7f1e8);--hover:color-mix(in srgb,#1c1b1a 3%,#ffffff);--zebra:color-mix(in srgb,#1c1b1a 1.5%,#ffffff);
+ --r-card:24px;--r-btn:999px;--r-main:999px;--r-in:12px;--h1w:700;--h1ls:-.02em;--display:'KoPub Batang',var(--body)}
+html body[data-theme=oura]{background:#f7f1e8}
+html:has(body[data-theme=oura]){background:#f7f1e8}
+html body[data-theme=oura] .nav b::before{background:#1c1b1a;box-shadow:inset -7px -7px 0 #af751b}
+
+/* slack: Slack DESIGN.md + SUIT Variable */
+html body[data-theme=slack]{--canvas:#f8f4ef;--paper:#ffffff;--line:#e6e6e6;--line-strong:#cfcfcf;--ink:#1d1d1d;--ink2:#1d1d1d;--muted:#696969;--faint:#9a9a9a;
+ --blue:#4a154b;--blue-press:#611f69;--blue-soft:#f9f0ff;--on-accent:#ffffff;--link:#1264a3;--focus:#1264a3;--check:#4a154b;--night:#4a154b;--accent:#4a154b!important;
+ --none-soft:color-mix(in srgb,#1d1d1d 6%,#ffffff);--seg:color-mix(in srgb,#1d1d1d 7%,#f8f4ef);--hover:color-mix(in srgb,#1d1d1d 3%,#ffffff);--zebra:color-mix(in srgb,#1d1d1d 1.5%,#ffffff);
+ --r-card:12px;--r-btn:8px;--r-main:999px;--r-in:8px;--h1w:800;--h1ls:-.03em;--display:'SUIT Variable',var(--body)}
+html body[data-theme=slack]{background:#f8f4ef}
+html:has(body[data-theme=slack]){background:#f8f4ef}
+html body[data-theme=slack] .nav b::before{background:#1d1d1d;box-shadow:inset -7px -7px 0 #4a154b}
+
+/* airbnb: Airbnb DESIGN.md + Gmarket Sans Local */
+html body[data-theme=airbnb]{--canvas:#ffffff;--paper:#ffffff;--line:#dddddd;--line-strong:#c1c1c1;--ink:#222222;--ink2:#3f3f3f;--muted:#6a6a6a;--faint:#929292;
+ --blue:#ff385c;--blue-press:#e00b41;--blue-soft:#ffe8ec;--on-accent:#ffffff;--link:#222222;--focus:#222222;--check:#ff385c;--night:#222222;--accent:#ff385c!important;
+ --none-soft:color-mix(in srgb,#222222 6%,#ffffff);--seg:color-mix(in srgb,#222222 7%,#ffffff);--hover:color-mix(in srgb,#222222 3%,#ffffff);--zebra:color-mix(in srgb,#222222 1.5%,#ffffff);
+ --r-card:20px;--r-btn:8px;--r-main:8px;--r-in:8px;--h1w:400;--h1ls:-.02em;--display:'Gmarket Sans Local',var(--body)}
+html body[data-theme=airbnb]{background:#ffffff}
+html:has(body[data-theme=airbnb]){background:#ffffff}
+html body[data-theme=airbnb] .nav b::before{background:#222222;box-shadow:inset -7px -7px 0 #ff385c}
+
+/* miro: Miro DESIGN.md + Cafe24Ssurround */
+html body[data-theme=miro]{--canvas:#fafafa;--paper:#ffffff;--line:#e0e2e8;--line-strong:#c7cad3;--ink:#1c1c1e;--ink2:#1c1c1e;--muted:#555a6a;--faint:#9095a0;
+ --blue:#4262ff;--blue-press:#2a41b6;--blue-soft:#fff4c4;--on-accent:#ffffff;--link:#4262ff;--focus:#4262ff;--check:#4262ff;--night:#1c1c1e;--accent:#ffd02f!important;
+ --none-soft:color-mix(in srgb,#1c1c1e 6%,#ffffff);--seg:color-mix(in srgb,#1c1c1e 7%,#fafafa);--hover:color-mix(in srgb,#1c1c1e 3%,#ffffff);--zebra:color-mix(in srgb,#1c1c1e 1.5%,#ffffff);
+ --r-card:16px;--r-btn:8px;--r-main:8px;--r-in:8px;--h1w:400;--h1ls:-.02em;--display:'Cafe24Ssurround',var(--body)}
+html body[data-theme=miro]{background:#fafafa}
+html:has(body[data-theme=miro]){background:#fafafa}
+html body[data-theme=miro] .nav b::before{background:#1c1c1e;box-shadow:inset -7px -7px 0 #ffd02f}

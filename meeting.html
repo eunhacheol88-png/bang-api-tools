@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회의 할 일 추적판</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<link rel="stylesheet" href="assets/app.css?v=4">
+<style>
+
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap;margin-bottom:18px}
+.team{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.team code{background:var(--paper);border:1px solid var(--line);padding:3px 8px;border-radius:6px;color:var(--ink)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.live i{width:8px;height:8px;border-radius:50%;background:#1aae39;box-shadow:0 0 0 4px #e2f5e6}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--line);gap:1px;min-width:min(100%,420px)}
+.stat{background:var(--paper);padding:14px 18px 12px}
+.stat b{display:block;font-family:var(--display);font-size:34px;line-height:1;margin-bottom:6px}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stat.late b{color:var(--bad)}
+.filter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 14px}
+.filter>span{font-size:13px;font-weight:700;margin-right:4px;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.col{background:color-mix(in srgb,var(--ink) 4%,var(--canvas));border-radius:var(--r-card);padding:12px;min-height:220px}
+.col h3{display:flex;align-items:center;gap:8px;font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink2);padding:2px 4px 10px}
+.col h3::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--faint)}
+.col[data-s=doing] h3::before{background:var(--blue)}.col[data-s=done] h3::before{background:#1aae39}
+.col h3 i{margin-left:auto;font-style:normal;font-weight:500;font-size:12px;color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:calc(var(--r-card) - 4px);padding:12px 14px;margin-bottom:8px;animation:pop .35s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card.late{border-left:4px solid var(--bad)}
+.card .what{font-weight:600;line-height:1.45}
+.card.done .what{text-decoration:line-through;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted);margin-top:6px}
+.meta .who{color:var(--ink);font-weight:700}
+.meta .who::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--accent);margin-right:6px;vertical-align:1px}
+.meta .late{color:var(--bad);font-weight:700}
+.meta .from{flex-basis:100%;font-size:12px}
+.moves{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.moves button{min-height:32px;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r-btn);background:var(--paper);font-size:13px}
+.moves button.go{border-color:var(--blue);color:var(--blue);font-weight:700}
+.col .empty{font-size:13.5px;color:var(--muted);padding:18px 4px;text-align:center}
+.newbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.newbox textarea{min-height:300px;font-family:var(--body);font-size:15px}
+.draft.idle{display:grid;place-items:center;min-height:300px;color:var(--muted);text-align:center;border:1px dashed var(--line-strong);border-radius:var(--r-card);background:var(--paper);padding:20px}
+.draft label{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin:12px 0 5px}
+.draft label:first-child{margin-top:0}
+.draft .in{width:100%}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:7em minmax(0,1fr) 9.6em 36px;gap:6px}
+.row.dec{grid-template-columns:minmax(0,1fr) 36px}
+.x{border:1px solid var(--line-strong);border-radius:var(--r-in);background:var(--paper);font-size:18px;color:var(--muted)}
+.add{margin-top:6px;background:none;border:0;color:var(--link);font-weight:700;padding:6px 0;min-height:34px}
+.check{margin-top:14px;padding:12px 14px;background:var(--blue-soft);border-radius:var(--r-in);font-size:13.5px;line-height:1.55}
+.found{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.found span{font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--blue-soft);color:var(--ink2)}
+.mt{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);padding:6px 18px;margin-bottom:8px}
+.mt summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;list-style:none;min-height:48px}
+.mt summary::-webkit-details-marker{display:none}
+.mt summary b{font-size:16.5px}
+.mt summary span{font-size:13.5px;color:var(--muted)}
+.prog{flex:0 0 110px;height:6px;background:var(--none-soft);border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent)}
+.mt ul{margin:8px 0 12px;padding-left:1.2em;line-height:1.6}
+@media(max-width:860px){.board,.newbox{grid-template-columns:1fr}.col{min-height:0}.row{grid-template-columns:1fr 1fr 36px}.row .in.what{grid-column:1/-1;order:-1}}
+
+</style>
+<link rel="stylesheet" href="assets/themes.css?v=1">
+</head>
+<body data-font="miro" style="--accent:var(--blue)" data-theme="miro">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">회의 할 일 추적판</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero2">
+  <div>
+   <span class="eyebrow rise">팀 공유 . 회의에서 나온 일을 끝까지</span>
+   <h1 class="rise d1">회의 할 일 추적판</h1>
+   <p class="lead rise d2">회의 메모를 붙여 넣으면 결정사항과 담당자별 할 일을 뽑아 초안을 만들어요. 사람이 확인하고 올리면 팀 전체가 같은 보드를 보고 기한 지난 일이 바로 보여요.</p>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+ <div class="top">
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="live"><i></i>팀 공유판</span><span class="team">팀 코드 <code id="teamL"></code></span><button class="btn" id="share" type="button">이 판 링크 복사</button></div>
+  <div class="stats" aria-live="polite"><div class="stat"><b id="sAll">0</b><span>남은 할 일</span></div><div class="stat late"><b id="sLate">0</b><span>기한 지남</span></div><div class="stat"><b id="sWeek">0</b><span>7일 안에 마감</span></div></div>
+ </div>
+ <p class="note" id="status" role="status">공유판을 불러오는 중이에요</p>
+ <div class="filter" id="filter"></div>
+ <div class="board" id="board">
+  <section class="col" data-s="todo"><h3>할 일 <i></i></h3><div></div></section>
+  <section class="col" data-s="doing"><h3>진행 중 <i></i></h3><div></div></section>
+  <section class="col" data-s="done"><h3>완료 <i></i></h3><div></div></section>
+ </div>
+
+ <section class="panel lift" style="margin-top:34px">
+  <h2 style="margin-bottom:16px">새 회의 정리하기</h2>
+  <div class="newbox">
+   <div>
+    <textarea id="memo" placeholder="회의 메모를 그대로 붙여 넣으세요. 받아 적은 메모, 녹취 정리본 모두 괜찮아요."></textarea>
+    <div class="btns" style="margin-top:12px"><button class="btn main" id="auto" type="button">결정사항.할 일 뽑기</button><button class="btn" id="manual" type="button">직접 입력하기</button><button class="btn" id="ex" type="button">연습용 회의 메모</button></div>
+    <p class="note" id="aiNote" style="margin-top:10px">메모 속 "확정", "~까지", "담당" 같은 말을 찾아 초안을 만들어요. 바로 올라가지 않으니 오른쪽에서 확인하고 고친 뒤 올리세요.</p>
+   </div>
+   <div class="draft idle" id="draft"><div>정리한 초안이 여기에 나타나요</div></div>
+  </div>
+ </section>
+
+ <section style="margin-top:34px">
+  <h2>회의 기록</h2>
+  <div id="log" style="margin-top:14px"><p class="note">아직 올린 회의가 없어요</p></div>
+ </section>
+</div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI 채팅으로 정리하는 것과 무엇이 다른가</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>정리한 사람 화면에만 남음</li><li>사람마다 회의록 양식이 제각각</li><li>누가 했는지 안 했는지 아무도 모름</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>팀 전체가 같은 보드를 봄</li><li>회의록 양식이 늘 같음</li><li>기한 지난 일과 담당자별 할 일이 바로 보임</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">교육 시연용이에요. 주소 뒤에 ?team=우리팀 처럼 팀 코드를 붙이면 팀마다 따로 써요. 팀 코드를 아는 사람은 누구나 볼 수 있고 할 일 상태도 바꿀 수 있으니 민감한 내용은 올리지 마세요. 회의를 지우려면 올릴 때 정한 비밀번호가 필요해요. 15초마다 새로 불러와요.</div></footer>
+
+<script src="assets/api.js?v=3"></script>
+<script>
+{
+
+const qs = new URLSearchParams(location.search);
+const team = (qs.get("team") || "demo").trim().slice(0,40) || "demo";
+$("#teamL").textContent = team;
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseD = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s||""); return m ? new Date(+m[1],m[2]-1,+m[3]) : null; };
+const today0 = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
+const dleft = s => { const d = parseD(s); return d ? Math.round((d - today0())/864e5) : null; };
+const ST = {todo:"할 일", doing:"진행 중", done:"완료"};
+let tasks = [], meetings = [], who = "전체", draft = null;
+
+/* ── 불러오기 ── */
+async function load(){
+  try{
+    const t = encodeURIComponent(team);
+    [meetings, tasks] = await Promise.all([
+      db(`meetings_public?team=eq.${t}&order=mdate.desc,created_at.desc&limit=100`),
+      db(`meeting_tasks_public?team=eq.${t}&order=created_at&limit=1000`)]);
+    $("#status").textContent = tasks.length ? "" : "아직 할 일이 없어요. 아래에서 회의를 정리해 올려 보세요.";
+    render();
+  }catch(e){ $("#status").textContent = "공유판을 불러오지 못했어요. " + e.message; }
+}
+
+/* ── 보드 ── */
+function render(){
+  const open = tasks.filter(t => t.status !== "done");
+  $("#sAll").textContent = open.length;
+  $("#sLate").textContent = open.filter(t => (dleft(t.due) ?? 1) < 0).length;
+  $("#sWeek").textContent = open.filter(t => { const d = dleft(t.due); return d !== null && d >= 0 && d <= 7; }).length;
+  const names = [...new Set(tasks.map(t => t.who || "담당자 없음"))].sort((a,b)=>a.localeCompare(b,"ko"));
+  if(who !== "전체" && !names.includes(who)) who = "전체";
+  $("#filter").innerHTML = tasks.length ? "<span>담당자</span>" + ["전체", ...names].map(n => `<button type="button" class="chip" data-w="${esc(n)}" aria-pressed="${n===who}">${esc(n)}</button>`).join("") : "";
+  const mt = Object.fromEntries(meetings.map(m => [m.id, m]));
+  const list = tasks.filter(t => who === "전체" || (t.who || "담당자 없음") === who).sort((a,b) => (a.due || "9999").localeCompare(b.due || "9999"));
+  for(const col of document.querySelectorAll(".col")){
+    const s = col.dataset.s, items = list.filter(t => t.status === s);
+    col.querySelector("i").textContent = items.length + "건";
+    col.querySelector("div").innerHTML = items.length ? items.map(t => card(t, mt[t.meeting_id])).join("") : '<p class="empty">없음</p>';
+  }
+  renderLog();
+}
+function card(t, m){
+  const d = dleft(t.due), late = t.status !== "done" && d !== null && d < 0;
+  const dueTxt = !t.due ? "기한 없음" : d === 0 ? "오늘까지" : d < 0 ? `${-d}일 지남` : `D-${d}`;
+  const moves = {todo:[["doing","시작"],["done","완료"]], doing:[["todo","되돌리기"],["done","완료"]], done:[["doing","다시 열기"]]}[t.status] || [];
+  return `<article class="card${late?" late":""}${t.status==="done"?" done":""}">
+    <div class="what">${esc(t.what)}</div>
+    <div class="meta"><span class="who">${esc(t.who || "담당자 없음")}</span><span class="${late?"late":""}">${t.due ? esc(t.due.slice(5).replace("-",".")) + " / " : ""}${dueTxt}</span>${m ? `<span class="from">${esc(m.title)}</span>` : ""}</div>
+    <div class="moves">${moves.map(([s,l]) => `<button type="button" data-id="${t.id}" data-to="${s}"${s==="done"?' class="go"':""}>${l}</button>`).join("")}</div>
+  </article>`;
+}
+function renderLog(){
+  if(!meetings.length){ $("#log").innerHTML = '<p class="note">아직 올린 회의가 없어요</p>'; return; }
+  const openIds = [...document.querySelectorAll(".mt[open]")].map(e => e.dataset.id);
+  $("#log").innerHTML = meetings.map(m => {
+    const ts = tasks.filter(t => t.meeting_id === m.id), dn = ts.filter(t => t.status === "done").length, pct = ts.length ? Math.round(dn/ts.length*100) : 100;
+    return `<details class="mt" data-id="${m.id}"${openIds.includes(m.id)?" open":""}><summary><b>${esc(m.title)}</b><span>${esc(m.mdate)}</span><span>할 일 ${dn}/${ts.length} 완료</span><span class="prog" aria-hidden="true"><i style="width:${pct}%"></i></span></summary>
+      ${m.attendees?.length ? `<p class="note">참석: ${esc(m.attendees.join(", "))}</p>` : ""}
+      <strong>결정사항</strong><ul>${(m.decisions||[]).map(d => `<li>${esc(d)}</li>`).join("") || "<li>없음</li>"}</ul>
+      <strong>할 일</strong><ul>${ts.map(t => `<li>${esc(t.who || "담당자 없음")}: ${esc(t.what)}${t.due ? " (" + esc(t.due) + "까지)" : ""} [${ST[t.status]}]</li>`).join("") || "<li>없음</li>"}</ul>
+      <div class="btns" style="margin-bottom:12px"><button class="btn" type="button" data-copy="${m.id}">회의록 양식으로 복사</button><button class="btn" type="button" data-del="${m.id}" style="color:var(--bad)">이 회의 지우기</button></div>
+    </details>`;
+  }).join("");
+}
+function minutes(m){
+  const ts = tasks.filter(t => t.meeting_id === m.id);
+  return [`[회의록] ${m.title}`, `일시: ${m.mdate}`, `참석: ${(m.attendees||[]).join(", ") || "-"}`, "",
+    "■ 결정사항", ...(m.decisions||[]).map((d,i) => `${i+1}. ${d}`), "",
+    "■ 할 일", ...ts.map((t,i) => `${i+1}. ${t.what} / 담당: ${t.who || "-"} / 기한: ${t.due || "-"} / 상태: ${ST[t.status]}`)].join("\n");
+}
+
+/* ── 규칙으로 뽑기 ── */
+const RANK = /\s*(팀장|부장|차장|과장|대리|주임|사원|실장|본부장|이사|대표|매니저|책임|선임|수석|연구원|님)+$/;
+const WD = {"월":1,"화":2,"수":3,"목":4,"금":5,"토":6,"일":0};
+function dueOf(line, base){
+  const b = new Date(base); b.setHours(0,0,0,0); let m;
+  if((m = /(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/.exec(line))) return ymd(new Date(+m[1], m[2]-1, +m[3]));
+  if((m = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(line)) || (m = /(?<![\d.])(\d{1,2})\/(\d{1,2})(?![\d\/])/.exec(line))){
+    let d = new Date(b.getFullYear(), m[1]-1, +m[2]); if(d < b - 60*864e5) d.setFullYear(d.getFullYear()+1); return ymd(d);
+  }
+  if(/오늘/.test(line)) return ymd(b);
+  if(/내일/.test(line)) return ymd(new Date(+b + 864e5));
+  if(/모레/.test(line)) return ymd(new Date(+b + 2*864e5));
+  if((m = /(\d+)\s*일\s*(뒤|후|안에|이내)/.exec(line))) return ymd(new Date(+b + m[1]*864e5));
+  if(/이번\s*(달|월)\s*(말|안)/.test(line)) return ymd(new Date(b.getFullYear(), b.getMonth()+1, 0));
+  if(/다음\s*(달|월)\s*말/.test(line)) return ymd(new Date(b.getFullYear(), b.getMonth()+2, 0));
+  if((m = /(다음\s*주|다음주|담주|이번\s*주|이번주)?\s*([월화수목금토일])요일/.exec(line))){
+    const wd = WD[m[2]], next = m[1] && /다음|담/.test(m[1]);
+    const mon = new Date(b); mon.setDate(b.getDate() - ((b.getDay()+6)%7));
+    const d = new Date(mon); d.setDate(mon.getDate() + ((wd+6)%7) + (next ? 7 : 0));
+    if(!m[1] && d < b) d.setDate(d.getDate()+7);
+    return ymd(d);
+  }
+  if(/이번\s*주\s*(안|중|까지)/.test(line)){ const d = new Date(b); d.setDate(b.getDate() + ((5 - b.getDay() + 7) % 7)); return ymd(d); }
+  return "";
+}
+function clean(s){ return s.replace(/^\s*([-*•·ㄴ▶▷→○●□■◆◇]|\d+[.)]|[가-하][.)])\s*/, "").trim(); }
+function extract(memo){
+  const lines = memo.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const out = {title:"", date:ymd(new Date()), attendees:[], decisions:[], tasks:[]};
+  let people = [];
+  for(const l of lines.slice(0,4)){
+    const a = /^(참석자?|참여자?|참석 인원)\s*[:：]?\s*(.+)$/.exec(l);
+    if(a){ out.attendees = a[2].split(/[,，、\/]|\s{2,}/).map(s => s.trim()).filter(Boolean); people = out.attendees.map(x => ({full:x, name:x.replace(RANK,"").trim()})); }
+  }
+  const head = lines.find(l => !/^(참석|참여)/.test(l)) || "회의";
+  out.title = head.replace(/^\s*[\[(]?\s*\d{1,4}[\/.-]\d{1,2}([\/.-]\d{1,2})?\s*(\([월화수목금토일]\))?\s*[\])]?\s*/, "").replace(/^\[|\]$/g,"").trim().slice(0,120) || "회의";
+  const dm = /(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/.exec(head) || /(\d{1,2})\s*[\/월]\s*(\d{1,2})/.exec(head);
+  if(dm){ const d = dm.length === 4 ? new Date(+dm[1], dm[2]-1, +dm[3]) : new Date(new Date().getFullYear(), dm[1]-1, +dm[2]); if(!isNaN(d)) out.date = ymd(d); }
+  const base = parseD(out.date) || new Date();
+  const findWho = l => {
+    for(const p of people){ if(p.name && l.includes(p.name)) return p.name; }
+    const r = /(팀장|부장|차장|과장|실장|본부장|이사|대표)님/.exec(l);
+    if(r){ const p = people.find(p => p.full.includes(r[1])); return p ? p.name : r[1]; }
+    const n = /([가-힣]{2,4})\s*(팀장|부장|차장|과장|대리|주임|사원|매니저|님)?\s*(이|가|은|는)?\s*(맡|담당|이 할|가 할)/.exec(l);
+    return n ? n[1] : "";
+  };
+  for(const raw of lines){
+    if(raw === head || /^(참석|참여)/.test(raw)) continue;
+    if(/^\s*(\d+|[가-하])[.)]\s*[^,.:]{1,24}$/.test(raw) && !/까지|확정|결정|담당/.test(raw)) continue; // 소제목
+    const l = clean(raw); if(!l || l.length < 3) continue;
+    if(/논의|검토\s*중|미정|보류|다시\s*(얘기|이야기|논의)|추후/.test(l) && !/확정|결정/.test(l)) continue;
+    const isDec = /확정|결정|하기로|정함|정했|그대로|유지|채택|승인/.test(l);
+    const isTask = /까지|담당|맡|하기\s*$|작성|준비|정리|업데이트|보내|공유|잡기|요청|확인|제출|진행|만들/.test(l) || /\(.*(까지|기한).*\)/.test(l);
+    const w = findWho(l);
+    if(isDec && !(isTask && /까지/.test(l) && w)){ out.decisions.push(l.replace(/\s*\(.*?\)\s*$/,"").trim()); continue; }
+    if(isTask){
+      let due = /기한은?\s*(따로)?\s*없/.test(l) ? "" : dueOf(l, base);
+      let what = l.replace(/\(.*?\)/g, " ")
+        .replace(/(다음\s*주|이번\s*주|다음주|이번주|담주)?\s*[월화수목금토일]요일\s*(까지)?/g," ")
+        .replace(/(이번|다음)\s*(달|월)\s*말\s*(까지)?/g," ").replace(/\d{1,2}\s*월\s*\d{1,2}\s*일\s*(까지)?|\d{1,2}\/\d{1,2}\s*(까지)?|\d{4}[-.\/]\d{1,2}[-.\/]\d{1,2}\s*(까지)?/g," ")
+        .replace(/(오늘|내일|모레)\s*(까지)?/g," ").replace(/\d+\s*일\s*(뒤|후|안에|이내)\s*(까지)?/g," ").replace(/까지/g," ");
+      if(w){ what = what.replace(new RegExp(w + "\\s*(팀장|부장|차장|과장|대리|주임|사원|매니저|님)*\\s*(이|가|은|는|께서)?\\s*(담당|맡음|맡기)?", "g"), " "); }
+      what = what.replace(/(팀장|부장|차장|과장|실장)님\s*(이|가)?/g," ").replace(/\s{2,}/g," ").replace(/^[\s,.\-:]+|[\s,.\-:]+$/g,"").replace(/(은|는)\s*$/,"").trim();
+      if(what.length < 2) what = l;
+      out.tasks.push({who:w, what:what.slice(0,300), due});
+    }
+  }
+  return out;
+}
+
+/* ── 초안 ── */
+function showDraft(found){
+  const el = $("#draft");
+  if(!draft){ el.className = "draft idle"; el.innerHTML = "<div>정리한 초안이 여기에 나타나요</div>"; return; }
+  el.className = "draft";
+  el.innerHTML = `<label for="dTitle">회의 제목</label><input class="in" id="dTitle" value="${esc(draft.title)}">
+    <div class="row2" style="margin-top:0"><div><label for="dDate">날짜</label><input class="in" id="dDate" type="date" value="${esc(draft.date)}"></div><div><label for="dPin">관리 비밀번호 (숫자 4자리)</label><input class="in" id="dPin" inputmode="numeric" maxlength="4" placeholder="지울 때 필요해요" value="${esc(draft.pin||"")}"></div></div>
+    <label for="dAtt">참석자 (쉼표로 구분)</label><input class="in" id="dAtt" value="${esc(draft.attendees.join(", "))}">
+    <label>결정사항</label><div class="rows">${draft.decisions.map((d,i) => `<div class="row dec"><input class="in" data-d="${i}" value="${esc(d)}" aria-label="결정사항 ${i+1}"><button class="x" type="button" data-xd="${i}" aria-label="지우기">×</button></div>`).join("")}</div>
+    <button class="add" type="button" id="addD">+ 결정사항 추가</button>
+    <label>할 일 (담당자 / 할 일 / 기한)</label><div class="rows">${draft.tasks.map((t,i) => `<div class="row"><input class="in" data-t="${i}" data-f="who" value="${esc(t.who)}" placeholder="담당자" aria-label="담당자"><input class="in what" data-t="${i}" data-f="what" value="${esc(t.what)}" placeholder="할 일" aria-label="할 일"><input class="in" type="date" data-t="${i}" data-f="due" value="${esc(t.due)}" aria-label="기한"><button class="x" type="button" data-xt="${i}" aria-label="지우기">×</button></div>`).join("")}</div>
+    <button class="add" type="button" id="addT">+ 할 일 추가</button>
+    ${found ? `<div class="found"><span>결정사항 ${found.d}개</span><span>할 일 ${found.t}개</span><span>담당자 찾음 ${found.w}개</span><span>기한 찾음 ${found.u}개</span></div>` : ""}
+    <div class="check">규칙으로 뽑은 초안이라 빠지거나 잘못 들어간 것이 있을 수 있어요. 담당자와 기한이 맞는지 꼭 확인하세요.</div>
+    <div class="btns" style="margin-top:14px"><button class="btn main" type="button" id="post">확인했어요, 공유판에 올리기</button><button class="btn" type="button" id="cancel">취소</button></div>
+    <p class="msg" id="dMsg"></p>`;
+}
+function readDraft(){
+  if(!draft || !$("#dTitle")) return;
+  draft.title = $("#dTitle").value.trim(); draft.date = $("#dDate").value; draft.pin = $("#dPin").value.trim();
+  draft.attendees = $("#dAtt").value.split(",").map(s => s.trim()).filter(Boolean);
+  document.querySelectorAll("[data-d]").forEach(e => draft.decisions[+e.dataset.d] = e.value);
+  document.querySelectorAll("[data-t]").forEach(e => draft.tasks[+e.dataset.t][e.dataset.f] = e.value);
+}
+async function post(){
+  readDraft();
+  const m = $("#dMsg"); m.className = "msg";
+  if(!draft.title){ $("#dTitle").focus(); return; }
+  if(!/^\d{4}$/.test(draft.pin)){ m.className = "msg err"; m.textContent = "관리 비밀번호는 숫자 4자리예요. 회의를 지울 때 필요해요."; $("#dPin").focus(); return; }
+  const tl = draft.tasks.filter(t => t.what.trim());
+  const b = $("#post"); b.disabled = true; b.textContent = "올리는 중";
+  try{
+    await db("rpc/post_meeting", {method:"POST", body:JSON.stringify({p_team:team, p_title:draft.title, p_date:draft.date || null, p_attendees:draft.attendees, p_decisions:draft.decisions.map(s => s.trim()).filter(Boolean), p_tasks:tl.map(t => ({who:t.who.trim(), what:t.what.trim(), due:t.due})), p_pin:draft.pin})});
+    draft = null; showDraft(); $("#memo").value = ""; $("#aiNote").textContent = `공유판에 올렸어요. 할 일 ${tl.length}건이 추가됐어요.`;
+    await load(); window.scrollTo({top:0, behavior:"smooth"});
+  }catch(e){ b.disabled = false; b.textContent = "확인했어요, 공유판에 올리기"; m.className = "msg err"; m.textContent = e.message; }
+}
+
+const EX = `12/10(목) 마케팅팀 주간회의
+참석: 김지훈 팀장, 박소영 대리, 이현우 사원, 정다은 주임
+
+1. 연말 프로모션
+- 할인율 15%로 확정 (20%는 마진 문제로 안 하기로)
+- 상세페이지 시안은 박소영 대리가 다음 주 화요일까지
+- 인스타 광고 예산은 200만 원 그대로
+
+2. 1월 신제품 출시
+- 출시일 1/20로 확정
+- 보도자료 초안 정다은 주임이 이번 달 말까지
+- 체험단 모집은 할지 말지 다음 회의에서 다시 논의
+
+3. 기타
+- 이현우 사원 고객 문의 응대 매뉴얼 업데이트 (금요일까지)
+- 팀장님이 협력사 미팅 일정 잡기 (기한은 따로 없음)`;
+
+/* ── 이벤트 ── */
+$("#ex").onclick = () => { $("#memo").value = EX; $("#aiNote").textContent = "연습용 메모예요. 실제 회사나 사람이 아닌 가상 내용이에요."; };
+$("#auto").onclick = () => {
+  const memo = $("#memo").value.trim();
+  if(!memo){ $("#aiNote").textContent = "먼저 회의 메모를 붙여 넣어 주세요."; return; }
+  const r = extract(memo);
+  draft = {...r, pin: store.get("mt_pin_hint_"+team, "") ? "" : ""};
+  if(!draft.decisions.length) draft.decisions = [""];
+  if(!draft.tasks.length) draft.tasks = [{who:"", what:"", due:""}];
+  showDraft({d:r.decisions.length, t:r.tasks.length, w:r.tasks.filter(t => t.who).length, u:r.tasks.filter(t => t.due).length});
+  $("#aiNote").textContent = "초안이 나왔어요. 오른쪽에서 확인해 주세요.";
+};
+$("#manual").onclick = () => { draft = {title:"", date:ymd(new Date()), attendees:[], decisions:[""], tasks:[{who:"",what:"",due:""}], pin:""}; showDraft(); $("#dTitle").focus(); };
+$("#draft").addEventListener("click", e => {
+  const t = e.target; if(!draft) return;
+  if(t.id === "post") return post();
+  if(t.id === "cancel"){ draft = null; return showDraft(); }
+  readDraft();
+  if(t.id === "addD") draft.decisions.push("");
+  else if(t.id === "addT") draft.tasks.push({who:"", what:"", due:""});
+  else if(t.dataset.xd) draft.decisions.splice(+t.dataset.xd, 1);
+  else if(t.dataset.xt) draft.tasks.splice(+t.dataset.xt, 1);
+  else return;
+  showDraft();
+});
+$("#filter").onclick = e => { const b = e.target.closest("button"); if(!b) return; who = b.dataset.w; render(); };
+$("#board").onclick = async e => {
+  const b = e.target.closest("button[data-to]"); if(!b) return;
+  b.disabled = true;
+  try{ await db("rpc/set_task_status", {method:"POST", body:JSON.stringify({p_id:b.dataset.id, p_status:b.dataset.to})}); const t = tasks.find(x => x.id === b.dataset.id); if(t) t.status = b.dataset.to; render(); }
+  catch(err){ b.disabled = false; $("#status").textContent = "바꾸지 못했어요. " + err.message; }
+};
+$("#log").onclick = async e => {
+  const c = e.target.closest("[data-copy]"), d = e.target.closest("[data-del]");
+  if(c){ const m = meetings.find(x => x.id === c.dataset.copy); try{ await navigator.clipboard.writeText(minutes(m)); c.textContent = "복사했어요"; }catch(err){ prompt("아래를 길게 눌러 복사하세요", minutes(m)); } setTimeout(() => c.textContent = "회의록 양식으로 복사", 1800); return; }
+  if(d){ const p = prompt("이 회의와 할 일을 모두 지울까요? 올릴 때 정한 비밀번호 4자리를 넣어 주세요"); if(!p) return;
+    try{ await db("rpc/delete_meeting", {method:"POST", body:JSON.stringify({p_id:d.dataset.del, p_pin:p.trim()})}); await load(); }catch(err){ alert(err.message); } }
+};
+$("#share").onclick = async () => { const u = new URL(location.href); u.search = ""; u.searchParams.set("team", team); try{ await navigator.clipboard.writeText(u.toString()); $("#share").textContent = "복사했어요"; }catch(e){ prompt("아래를 길게 눌러 복사하세요", u.toString()); } setTimeout(() => $("#share").textContent = "이 판 링크 복사", 1800); };
+window.__extract = extract;
+load(); setInterval(() => { if(!document.hidden && !document.querySelector(".mt[open]")) load(); }, 15000);
+
+}
+</script>
+</body>
+</html>

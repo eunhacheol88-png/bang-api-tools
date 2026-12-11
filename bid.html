@@ -6,7 +6,7 @@
 <title>나라장터 입찰공고 알리미</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/fonts.css?v=2">
-<link rel="stylesheet" href="assets/app.css?v=3">
+<link rel="stylesheet" href="assets/app.css?v=4">
 <style>
 /* IDEA: 게시판에 붙은 공고문 — 마감이 가까운 공고가 맨 위, 남은 날이 크게 */
 .form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
@@ -34,8 +34,9 @@
 mark{background:linear-gradient(transparent 55%,#ffd8bf 55%);color:inherit;padding:0 1px}
 @media(max-width:760px){.form{grid-template-columns:1fr 1fr}.form label:first-child{grid-column:1/-1}.bid{grid-template-columns:72px minmax(0,1fr)}}
 </style>
+<link rel="stylesheet" href="assets/themes.css?v=1">
 </head>
-<body data-font="paperlogy" style="--accent:var(--orange)">
+<body data-font="paperlogy" style="--accent:var(--orange)" data-theme="monday">
 <header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">나라장터 입찰공고 알리미</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
 
 <section class="band" style="padding-bottom:0">
