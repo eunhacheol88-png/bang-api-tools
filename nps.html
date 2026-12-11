@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>거래처 직원 수 조회</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css">
+<link rel="stylesheet" href="assets/app.css?v=3">
+<style>
+
+body[data-font=maru]{--display:"MaruBuri",var(--body)}
+.sbar{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end}
+.sbar .f{margin:0}
+.res{display:grid;gap:8px;margin-top:16px}
+.ri{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.ri:hover{border-color:var(--accent)}
+.ri b{font-size:15px;display:block}.ri span{font-size:12.5px;color:var(--muted)}
+.st{font:700 12px/1 var(--body);padding:5px 8px;border-radius:999px}
+.st.y{background:#e2f5e6;color:#166b2a}.st.n{background:#f1f0ee;color:#8a8883}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:18px}
+.card h2{font-family:var(--display);font-size:24px;margin:0 0 4px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0}
+.kpi div{background:#fff;padding:16px 18px}
+.kpi b{display:block;font-family:var(--display);font-size:clamp(22px,2.6vw,32px);line-height:1.1;margin-bottom:6px}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.flow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.flow .in{color:#166b2a;font-weight:800}.flow .out{color:#b42318;font-weight:800}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+@media(max-width:760px){.sbar{grid-template-columns:1fr}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body data-font="maru" style="--accent:var(--teal)">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">거래처 직원 수 조회</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero2">
+  <div>
+   <span class="eyebrow rise">국민연금 가입 사업장 . 규모와 들고 남</span>
+   <h1 class="rise d1">거래처 직원 수 조회</h1>
+   <p class="lead rise d2">거래처 이름으로 국민연금에 가입한 직원 수, 최근 한 달 동안 들어오고 나간 사람, 1인 평균 신고 소득(추정)을 봅니다. 새 거래처의 규모와 안정성을 가늠할 때 씁니다.</p>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+ <section class="panel lift rise d3">
+  <div class="sbar">
+   <div class="f"><label for="nm">거래처 이름</label><input class="in" id="nm" placeholder="예: 주식회사 카카오"></div>
+   <div class="f"><label for="bno">사업자번호 앞 6자리 (선택)</label><input class="in" id="bno" inputmode="numeric" maxlength="12" placeholder="같은 이름이 많을 때"></div>
+   <button class="btn main" id="go" type="button">찾기</button>
+  </div>
+  <div class="hint" id="msg" style="margin-top:8px"></div>
+  <div class="res" id="res"></div>
+ </section>
+ <div id="out"></div>
+</div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI에게 물어보면 안 되는 이유</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>작은 회사 직원 수는 AI가 모름</li><li>지난달 들어오고 나간 인원은 공공 자료에만 있음</li><li>추측한 숫자를 사실처럼 말할 수 있음</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>국민연금공단 자료를 매달 새로</li><li>가입 직원 수와 들고 남을 숫자로</li><li>추정값은 추정이라고 분명히 표시</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">국민연금공단 국민연금 가입 사업장 내역을 씁니다. 공개 자료라 개인 이름은 나오지 않고 사업자번호도 일부만 보입니다. 직원 수는 국민연금 가입자 기준입니다.</div></footer>
+
+<script src="assets/api.js?v=3"></script>
+<script>
+{
+
+const won = n => Math.round(n).toLocaleString("ko-KR");
+const RATE = ym => +ym >= 202601 ? .095 : .09;  // 국민연금 보험료율 (2026년부터 9.5%)
+const CAP = 6590000;
+async function search(){
+  const name = $("#nm").value.trim(), bno = $("#bno").value.replace(/\D/g,"").slice(0,6);
+  if(!name && !bno) return $("#msg").textContent = "거래처 이름을 넣어 주세요";
+  $("#msg").textContent = "국민연금공단 자료를 찾는 중..."; $("#res").innerHTML = ""; $("#out").innerHTML = "";
+  try{
+    const d = await callApi("nps-biz", {name, bno});
+    let L = d.list;
+    const norm = s => s.replace(/\(주\)|주식회사|\s/g,"");
+    L.sort((a,b) => (norm(b.wkplNm)===norm(name)) - (norm(a.wkplNm)===norm(name)) || (a.wkplJnngStcd==="1" ? -1 : 1) - (b.wkplJnngStcd==="1" ? -1 : 1));
+    $("#msg").textContent = L.length ? `${L.length}곳을 찾았어요${L.length>=50?" (앞 50곳만 보여요. 사업자번호 앞 6자리를 넣으면 좁혀져요)":""}. 눌러서 자세히 보세요` : "찾은 사업장이 없어요. 이름을 줄이거나 사업자번호 앞 6자리로 찾아보세요";
+    $("#res").innerHTML = L.slice(0,20).map(x => `<button class="ri" type="button" data-seq="${x.seq}"><div><b>${esc(x.wkplNm)}</b><span>${esc(x.wkplRoadNmDtlAddr||"")} . 사업자 ${esc(x.bzowrRgstNo||"")}</span></div><span class="st ${x.wkplJnngStcd==="1"?"y":"n"}">${x.wkplJnngStcd==="1"?"가입 중":"탈퇴"}</span></button>`).join("");
+    document.querySelectorAll(".ri").forEach(b => b.onclick = () => detail(b.dataset.seq, L.find(x => String(x.seq)===b.dataset.seq)));
+  }catch(e){ $("#msg").textContent = e.message; }
+}
+async function detail(seq, base){
+  $("#out").innerHTML = `<div class="card" style="color:var(--muted)">가입자 수를 가져오는 중...</div>`;
+  try{
+    const d = await callApi("nps-biz", {seq});
+    const x = d.detail || {}, m = d.months[d.months.length-1] || null, ym = (base && base.dataCrtYm) || (m && m.ym) || "";
+    const n = +x.jnngpCnt || 0, amt = +x.crrmmNtcAmt || 0;
+    const avg = n ? amt / n / RATE(ym) : 0;
+    const ymTxt = ym ? `${ym.slice(0,4)}년 ${+ym.slice(4)}월` : "";
+    const ad = x.adptDt && x.adptDt.length === 8 ? `${x.adptDt.slice(0,4)}.${x.adptDt.slice(4,6)}.${x.adptDt.slice(6)}` : "-";
+    $("#out").innerHTML = `<div class="card">
+      <h2>${esc(x.wkplNm || (base && base.wkplNm) || "")}</h2><div class="hint">${esc(x.vldtVlKrnNm || "")} . 국민연금 가입 ${ad} . 기준 ${ymTxt}</div>
+      <div class="kpi"><div><b>${won(n)}명</b><span>국민연금 가입 직원 수</span></div>
+       <div><b>${m ? "+" + won(m.nwAcqzrCnt||0) : "-"}</b><span>그달 새로 들어온 사람</span></div>
+       <div><b>${m ? "−" + won(m.lssJnngpCnt||0) : "-"}</b><span>그달 나간 사람</span></div>
+       <div><b>${avg ? "약 " + won(avg/10000) + "만 원" : "-"}</b><span>1인 월 신고 소득 (추정)</span></div></div>
+      ${m ? `<div class="flow">순증감 <span class="${(m.nwAcqzrCnt-m.lssJnngpCnt)>=0?"in":"out"}">${(m.nwAcqzrCnt-m.lssJnngpCnt)>=0?"+":""}${won(m.nwAcqzrCnt-m.lssJnngpCnt)}명</span><span class="hint">(${ymTxt} 한 달)</span></div>` : ""}
+      <div class="note">출처: 국민연금공단 국민연금 가입 사업장 내역 (공공데이터포털). 직원 수는 국민연금에 가입한 사람만 세므로 실제 인원과 다를 수 있어요.<br>1인 월 신고 소득 추정 = 그달 고지 보험료 ÷ 가입자 수 ÷ 보험료율 ${(RATE(ym)*100).toFixed(1)}%. 신고 소득 상한이 월 ${won(CAP/10000)}만 원이라 고소득 회사는 실제보다 낮게 나와요. 참고용으로만 보세요.</div>
+    </div>`;
+    $("#out").scrollIntoView({behavior:"smooth", block:"start"});
+  }catch(e){ $("#out").innerHTML = `<div class="card" style="color:#b42318">${esc(e.message)}</div>`; }
+}
+$("#go").onclick = search;
+["#nm","#bno"].forEach(s => $(s).onkeydown = e => { if(e.key === "Enter") search(); });
+
+}
+</script>
+</body>
+</html>
