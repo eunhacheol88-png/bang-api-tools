@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="assets/fonts.css?v=2">
 <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-neo.css">
 <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css">
-<link rel="stylesheet" href="assets/app.css?v=4">
+<link rel="stylesheet" href="assets/app.css?v=5">
 <style>
 .hero{padding-top:clamp(48px,8vw,104px);padding-bottom:clamp(32px,5vw,56px)}
 .hero h1{font-size:clamp(40px,6.4vw,68px);font-weight:800;letter-spacing:-.045em;line-height:1.04;max-width:12em}
@@ -29,13 +29,15 @@
 .body .go{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600;color:var(--blue)}
 .k{font:600 11px/1 var(--body);padding:4px 8px;border-radius:9999px;background:var(--none-soft);color:var(--muted)}
 .k-API{background:#e8f2fc;color:#0b5cad}.k-규칙{background:#fdf1df;color:#8a4b00}.k-공유{background:#e7f6ea;color:#1a7f37}.k-보안{background:#e6f4f3;color:#1f6f6c}
+.k-AI{background:#f2ebfb;color:#6b3fa0}
+.k-무료{background:#eef0f3;color:#3b4250}
 .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
 .flow div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:22px}
 .flow b{display:block;font-size:13px;letter-spacing:.08em;color:#9fb0ff;margin-bottom:10px}
 .flow p{margin:0;font-size:16px;line-height:1.55;color:#eef0ff}
 @media(max-width:860px){.flow{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="assets/themes.css?v=1">
+<link rel="stylesheet" href="assets/themes.css?v=2">
 </head>
 <body data-font="pretendard" data-theme="uber">
 <header class="nav"><a class="home" href="index.html"><b>업무 도구 모음</b></a><nav><a href="#tools">도구 보기</a><a href="intro.html">강의 소개</a></nav></header>
@@ -44,13 +46,13 @@
  <div class="wrap">
   <span class="eyebrow rise">바이브코딩으로 만든 업무 도구</span>
   <h1 class="rise d1">AI 채팅으로는 <em>안 되는 일</em>을 하는 도구</h1>
-  <p class="lead rise d2">공공기관 실시간 자료를 가져오거나, 정해진 규칙으로 늘 같은 답을 내거나, 팀이 함께 보는 도구 18가지입니다. API 키는 서버 금고에 숨겨 두어 화면 어디에도 보이지 않습니다.</p>
+  <p class="lead rise d2">공공기관 실시간 자료를 가져오거나, 정해진 규칙으로 늘 같은 답을 내거나, 팀이 함께 보는 도구 26가지입니다. API 키는 서버 금고에 숨겨 두어 화면 어디에도 보이지 않습니다.</p>
  </div>
 </section>
 
 <main class="band" style="padding-top:0" id="tools">
  <div class="wrap group">
-  <h2 class="gt">영업.재무<small>6개</small></h2>
+  <h2 class="gt">영업.재무<small>7개</small></h2>
   <div class="cards">
    <a class="card rise d0" href="biz.html" style="--c:var(--teal)"><div class="sticker"><i>국세청</i><span>휴폐업</span></div><div class="body"><h3>거래처 휴폐업 일괄조회</h3><p>사업자번호 300개를 한 번에. 폐업한 거래처를 맨 위에.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
    <a class="card rise d1" href="dart.html" style="--c:var(--night)"><div class="sticker"><i>금융위원회</i><span>재무</span></div><div class="body"><h3>거래처 공시.재무 조회</h3><p>매출, 이익, 부채비율 3년 추이를 한 화면에.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
@@ -58,20 +60,23 @@
    <a class="card rise d3" href="fx.html" style="--c:var(--purple)"><div class="sticker"><i>수출입은행</i><span>$→₩</span></div><div class="body"><h3>해외 결제 원화 환산</h3><p>날짜별 고시 환율로 영수증을 한 번에 원화로.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
    <a class="card rise d3" href="quote.html" style="--c:var(--brown)"><div class="sticker"><i>계산 규칙</i><span>견적</span></div><div class="body"><h3>견적서 자동 작성</h3><p>품목만 넣으면 부가세와 한글 금액까지.</p><span class="go">열기 →<small class="k k-규칙">규칙</small></span></div></a>
    <a class="card rise d3" href="nps.html" style="--c:var(--teal)"><div class="sticker"><i>국민연금</i><span>직원 수</span></div><div class="body"><h3>거래처 직원 수 조회</h3><p>국민연금 가입자 수와 지난달 들고 난 인원.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
+   <a class="card rise d3" href="worldhol.html" style="--c:var(--purple)"><div class="sticker"><i>Nager.Date</i><span>휴무일</span></div><div class="body"><h3>해외 거래처 공휴일</h3><p>거래처 나라가 쉬는 날을 날짜순으로.</p><span class="go">열기 →<small class="k k-무료">무료</small></span></div></a>
   </div>
  </div>
  <div class="wrap group">
-  <h2 class="gt">인사.총무<small>5개</small></h2>
+  <h2 class="gt">인사.총무<small>7개</small></h2>
   <div class="cards">
    <a class="card rise d0" href="leave.html" style="--c:var(--teal)"><div class="sticker"><i>근로기준법</i><span>연차</span></div><div class="body"><h3>연차 계산기</h3><p>입사일만 넣으면 연도별 연차가 표로.</p><span class="go">열기 →<small class="k k-규칙">규칙</small></span></div></a>
    <a class="card rise d1" href="pay.html" style="--c:var(--blue)"><div class="sticker"><i>2026 요율</i><span>실수령</span></div><div class="body"><h3>실수령액 계산기</h3><p>4대보험과 소득세를 빼고 통장에 들어오는 돈.</p><span class="go">열기 →<small class="k k-규칙">규칙</small></span></div></a>
    <a class="card rise d2" href="booking.html" style="--c:var(--green)"><div class="sticker"><i>팀 공유</i><span>예약</span></div><div class="body"><h3>회의실.비품 예약판</h3><p>같은 링크를 연 모두가 보는 예약판. 겹치면 막음.</p><span class="go">열기 →<small class="k k-공유">공유</small></span></div></a>
    <a class="card rise d3" href="meeting.html" style="--c:var(--blue)"><div class="sticker"><i>팀 공유</i><span>할 일</span></div><div class="body"><h3>회의 할 일 추적판</h3><p>회의 메모에서 결정사항과 할 일을 뽑아 팀 보드에.</p><span class="go">열기 →<small class="k k-공유">공유</small></span></div></a>
    <a class="card rise d3" href="trip.html" style="--c:var(--orange)"><div class="sticker"><i>여비 규정</i><span>출장비</span></div><div class="body"><h3>출장비 정산 계산기</h3><p>날짜와 영수증만 넣으면 한도 초과까지 정산표로.</p><span class="go">열기 →<small class="k k-규칙">규칙</small></span></div></a>
+   <a class="card rise d3" href="car.html" style="--c:var(--blue)"><div class="sticker"><i>운행기록부</i><span>km</span></div><div class="body"><h3>차량 운행일지</h3><p>계기판 숫자만 적으면 업무 사용 비율과 국세청 양식 엑셀.</p><span class="go">열기 →<small class="k k-규칙">규칙</small></span></div></a>
+   <a class="card rise d3" href="rental.html" style="--c:var(--green)"><div class="sticker"><i>팀 공유</i><span>대여</span></div><div class="body"><h3>비품.장비 대여 장부</h3><p>누가 빌려 갔고 언제 돌려주는지 팀이 함께.</p><span class="go">열기 →<small class="k k-공유">공유</small></span></div></a>
   </div>
  </div>
  <div class="wrap group">
-  <h2 class="gt">공통 업무<small>7개</small></h2>
+  <h2 class="gt">공통 업무<small>8개</small></h2>
   <div class="cards">
    <a class="card rise d0" href="mask.html" style="--c:var(--teal)"><div class="sticker"><i>내 컴퓨터 안</i><span>가림</span></div><div class="body"><h3>개인정보 가림 도구</h3><p>엑셀 속 주민번호, 전화번호를 찾아 가림. 파일이 밖으로 안 나감.</p><span class="go">열기 →<small class="k k-보안">보안</small></span></div></a>
    <a class="card rise d1" href="addr.html" style="--c:var(--orange)"><div class="sticker"><i>행정안전부</i><span>주소</span></div><div class="body"><h3>주소록 일괄 정리</h3><p>제각각인 주소를 표준 도로명 주소와 우편번호로.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
@@ -80,6 +85,17 @@
    <a class="card rise d3" href="air.html" style="--c:var(--sky)"><div class="sticker"><i>에어코리아</i><span>PM2.5</span></div><div class="body"><h3>현장 대기질 알림</h3><p>가까운 측정소 수치로 야외 작업 판단.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
    <a class="card rise d3" href="notice.html" style="--c:var(--blue)"><div class="sticker"><i>팀 공유</i><span>읽음</span></div><div class="body"><h3>공지 읽음 확인판</h3><p>누가 읽었고 누가 안 읽었는지 실시간으로.</p><span class="go">열기 →<small class="k k-공유">공유</small></span></div></a>
    <a class="card rise d3" href="weather.html" style="--c:var(--sky)"><div class="sticker"><i>기상청</i><span>날씨</span></div><div class="body"><h3>행사.현장 날씨 예보</h3><p>행사 시간의 비.바람으로 진행 여부를 바로.</p><span class="go">열기 →<small class="k k-API">API</small></span></div></a>
+   <a class="card rise d3" href="global.html" style="--c:var(--sky)"><div class="sticker"><i>Open-Meteo</i><span>시차</span></div><div class="body"><h3>해외 출장 날씨.시차</h3><p>출장 기간 날씨, 현지 시각, 챙길 것까지.</p><span class="go">열기 →<small class="k k-무료">무료</small></span></div></a>
+  </div>
+ </div>
+
+ <div class="wrap group">
+  <h2 class="gt">내 Gemini 키로 쓰는 도구<small>4개</small></h2>
+  <div class="cards">
+   <a class="card rise d3" href="minutes.html" style="--c:var(--purple)"><div class="sticker"><i>Gemini 듣기</i><span>회의록</span></div><div class="body"><h3>회의 녹음 회의록</h3><p>녹음하면 요약.결정.할 일까지, 추적판으로 바로.</p><span class="go">열기 →<small class="k k-AI">AI</small></span></div></a>
+   <a class="card rise d3" href="scan.html" style="--c:var(--orange)"><div class="sticker"><i>Gemini 사진</i><span>영수증</span></div><div class="body"><h3>영수증.명함 정리</h3><p>사진 여러 장을 같은 칸의 표 하나로.</p><span class="go">열기 →<small class="k k-AI">AI</small></span></div></a>
+   <a class="card rise d3" href="voice.html" style="--c:var(--night)"><div class="sticker"><i>Gemini 듣기</i><span>말투</span></div><div class="body"><h3>목소리 감정.말투 판정기</h3><p>발표.응대.면접 연습 점수와 고칠 점.</p><span class="go">열기 →<small class="k k-AI">AI</small></span></div></a>
+   <a class="card rise d3" href="health.html" style="--c:var(--teal)"><div class="sticker"><i>내 컴퓨터 안</i><span>검진</span></div><div class="body"><h3>건강검진 결과지 정리</h3><p>결과지를 표로, 지난번과 비교. 밖으로 안 나감.</p><span class="go">열기 →<small class="k k-AI">AI</small></span></div></a>
   </div>
  </div>
 </main>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영수증.명함 정리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<link rel="stylesheet" href="assets/app.css?v=5">
+<style>
+
+.modes{margin-bottom:14px}
+.res-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tbl input{width:100%;border:0;background:transparent;font:inherit;padding:2px 0;min-width:60px}
+.tbl input:focus{outline:2px solid var(--blue-soft);border-radius:4px}
+.tbl td{padding:8px 10px}
+.sum{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:10px}
+.sum b{font-family:var(--display);font-size:22px;color:var(--ink);margin-left:4px}
+
+</style>
+<link rel="stylesheet" href="assets/themes.css?v=2">
+</head>
+<body data-font="square" style="--accent:var(--blue)" data-theme="square">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">영수증.명함 정리</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero2">
+  <div>
+   <span class="eyebrow rise">Gemini 사진 읽기 . 표로 바로</span>
+   <h1 class="rise d1">영수증.명함 정리</h1>
+   <p class="lead rise d2">영수증이나 명함 사진을 여러 장 올리면 날짜.가게.금액 또는 이름.회사.연락처를 표로 뽑아 줘요. 표에서 고치고 엑셀로 받으면 끝나요.</p>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+ <div id="kb"></div>
+ <div class="split">
+  <section class="panel lift">
+   <div class="seg modes" id="mode"><button type="button" data-m="receipt" aria-pressed="true">영수증</button><button type="button" data-m="card" aria-pressed="false">명함</button></div>
+   <label class="drop" id="drop"><input type="file" id="file" accept="image/*,application/pdf" multiple hidden><b>사진을 여기로 끌어다 놓거나 눌러서 고르세요</b><span id="dropHint">영수증 여러 장을 한 번에 올려도 돼요. 휴대폰에서는 바로 찍을 수 있어요.</span></label>
+   <div class="thumbs" id="thumbs"></div>
+   <div class="btns" style="margin-top:14px"><button class="btn main" id="go" type="button" disabled>표로 바꾸기</button><button class="btn" id="clear" type="button">사진 비우기</button></div>
+   <p class="msg" id="msg"></p>
+   <p class="privacy">사진은 넣어 둔 Gemini 키로 Google에만 보내요. 결과는 이 화면에만 있고 어디에도 저장하지 않아요. 창을 닫기 전에 엑셀로 받아 두세요.</p>
+  </section>
+  <section>
+   <div class="res-head"><h2 id="rt">영수증 목록</h2><div class="btns"><button class="btn" id="xl" type="button" disabled>엑셀로 받기</button><button class="btn" id="cp" type="button" disabled>표 복사</button></div></div>
+   <div class="tbl"><table><thead id="th"></thead><tbody id="tb"><tr><td class="note" style="padding:28px;text-align:center">왼쪽에서 사진을 올리고 [표로 바꾸기]를 누르세요</td></tr></tbody></table></div>
+   <div class="sum" id="sum"></div>
+  </section>
+ </div>
+</div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI 채팅에 사진을 올리는 것과 무엇이 다른가</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>사진마다 따로 물어보고 답을 다시 옮겨 적어야 함</li><li>답할 때마다 칸 순서와 이름이 달라짐</li><li>합계와 분류는 내가 다시 계산</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>여러 장을 한 번에 넣으면 같은 칸의 표 하나로</li><li>틀린 칸만 표에서 바로 고침</li><li>분류별 합계와 엑셀 파일이 바로 나옴</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">교육 시연용이에요. 사진 읽기는 각자 넣은 Google AI 스튜디오(Gemini) 키로 해요. 결과는 저장하지 않으니 엑셀로 받아 두세요. 영수증 원본 보관 규정은 회사 규정을 따르세요.</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/api.js?v=3"></script>
+<script src="assets/gemini.js?v=1"></script>
+<script>
+{
+
+const COLS = {
+  receipt: [["date","날짜"],["store","가게"],["item","내용"],["total","합계(원)"],["vat","부가세"],["pay","결제"],["cat","분류"]],
+  card: [["name","이름"],["title","직함"],["company","회사"],["dept","부서"],["phone","휴대폰"],["tel","전화"],["email","이메일"],["addr","주소"]]
+};
+const SCHEMA = {
+  receipt: {type:"OBJECT", properties:{rows:{type:"ARRAY", items:{type:"OBJECT", properties:{date:{type:"STRING",description:"YYYY-MM-DD"},store:{type:"STRING"},item:{type:"STRING",description:"대표 품목 또는 내용 짧게"},total:{type:"NUMBER"},vat:{type:"NUMBER"},pay:{type:"STRING",description:"카드/현금/계좌 등"},cat:{type:"STRING",description:"식대/교통/숙박/소모품/접대/기타 중 하나"}}, required:["store","total"]}}}, required:["rows"]},
+  card: {type:"OBJECT", properties:{rows:{type:"ARRAY", items:{type:"OBJECT", properties:{name:{type:"STRING"},title:{type:"STRING"},company:{type:"STRING"},dept:{type:"STRING"},phone:{type:"STRING"},tel:{type:"STRING"},email:{type:"STRING"},addr:{type:"STRING"}}, required:["name"]}}}, required:["rows"]}
+};
+const PROMPT = {
+  receipt: "첨부한 영수증 사진(여러 장일 수 있음)에서 영수증마다 한 줄씩 뽑아 JSON으로 답하세요. 사진에 보이는 글자만 쓰고 없는 값은 빈 문자열이나 0으로 두세요. 금액은 숫자만. 날짜는 YYYY-MM-DD. 한 사진에 영수증이 여러 장이면 각각 따로.",
+  card: "첨부한 명함 사진(여러 장일 수 있음)에서 명함마다 한 줄씩 뽑아 JSON으로 답하세요. 앞면 기준, 사진에 보이는 글자만 쓰고 없는 값은 빈 문자열. 전화번호는 하이픈 넣어서."
+};
+let mode = "receipt", files = [], rows = [];
+keyBox($("#kb"), () => upd());
+const upd = () => { $("#go").disabled = !files.length || !gkey(); $("#xl").disabled = $("#cp").disabled = !rows.length; };
+function thumbs(){
+  $("#thumbs").innerHTML = files.map((f,i) => `<div>${/^image/.test(f.type) ? `<img src="${URL.createObjectURL(f)}" alt="">` : esc(f.name)}<button type="button" data-i="${i}" aria-label="빼기">×</button></div>`).join("");
+  $("#thumbs").querySelectorAll("button").forEach(b => b.onclick = e => { e.preventDefault(); files.splice(+b.dataset.i,1); thumbs(); });
+  upd();
+}
+function add(list){ for(const f of list){ if(/^image\/|pdf/.test(f.type) && files.length < 20) files.push(f); } thumbs(); }
+$("#file").onchange = e => { add(e.target.files); e.target.value = ""; };
+const dp = $("#drop");
+["dragover","dragenter"].forEach(t => dp.addEventListener(t, e => { e.preventDefault(); dp.classList.add("over"); }));
+["dragleave","drop"].forEach(t => dp.addEventListener(t, e => { e.preventDefault(); dp.classList.remove("over"); }));
+dp.addEventListener("drop", e => add(e.dataTransfer.files));
+$("#clear").onclick = () => { files = []; thumbs(); };
+$("#mode").onclick = e => { const b = e.target.closest("button"); if(!b) return; mode = b.dataset.m;
+  $("#mode").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("#rt").textContent = mode === "receipt" ? "영수증 목록" : "명함 주소록";
+  $("#dropHint").textContent = mode === "receipt" ? "영수증 여러 장을 한 번에 올려도 돼요. 휴대폰에서는 바로 찍을 수 있어요." : "명함 여러 장을 한 번에 올려도 돼요. 한 사진에 여러 장을 찍어도 돼요.";
+  rows = []; draw(); };
+function draw(){
+  const cols = COLS[mode];
+  $("#th").innerHTML = "<tr>" + cols.map(c => `<th>${c[1]}</th>`).join("") + "<th></th></tr>";
+  if(!rows.length){ $("#tb").innerHTML = `<tr><td colspan="${cols.length+1}" class="note" style="padding:28px;text-align:center">왼쪽에서 사진을 올리고 [표로 바꾸기]를 누르세요</td></tr>`; $("#sum").innerHTML = ""; upd(); return; }
+  $("#tb").innerHTML = rows.map((r,i) => "<tr>" + cols.map(c => `<td><input data-i="${i}" data-k="${c[0]}" value="${esc(r[c[0]] ?? "")}"${/total|vat/.test(c[0])?' inputmode="numeric" style="text-align:right;font-family:var(--mono)"':""}></td>`).join("") + `<td><button class="btn" type="button" data-del="${i}" style="min-height:30px;padding:0 10px">×</button></td></tr>`).join("");
+  $("#tb").querySelectorAll("input").forEach(x => x.oninput = () => { const k = x.dataset.k; rows[+x.dataset.i][k] = /total|vat/.test(k) ? Number(x.value.replace(/[^\d.-]/g,"")) || 0 : x.value; sum(); });
+  $("#tb").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { rows.splice(+b.dataset.del,1); draw(); });
+  sum(); upd();
+}
+function sum(){
+  if(mode !== "receipt"){ $("#sum").innerHTML = `<span>명함<b>${rows.length}</b>장</span>`; return; }
+  const t = rows.reduce((a,r) => a + (Number(r.total)||0), 0), byCat = {};
+  rows.forEach(r => byCat[r.cat || "기타"] = (byCat[r.cat || "기타"]||0) + (Number(r.total)||0));
+  $("#sum").innerHTML = `<span>영수증<b>${rows.length}</b>장</span><span>합계<b>${fmtWon(t)}</b></span>` + Object.entries(byCat).map(([k,v]) => `<span>${esc(k)} ${fmtWon(v)}</span>`).join("");
+}
+$("#go").onclick = async () => {
+  const b = $("#go"); b.disabled = true; $("#msg").className = "msg"; $("#msg").innerHTML = `<span class="busy"></span>사진 ${files.length}장을 읽는 중`;
+  try{
+    const parts = [{text: PROMPT[mode]}];
+    for(const f of files) parts.push(await filePart(f));
+    const d = await gemini(parts, SCHEMA[mode]);
+    rows = rows.concat(d.rows || []); draw();
+    $("#msg").textContent = `${(d.rows||[]).length}건을 뽑았어요. 잘못 읽은 칸은 표에서 바로 고치세요.`;
+    files = []; thumbs();
+  }catch(e){ $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
+  upd();
+};
+const table = () => [COLS[mode].map(c => c[1]), ...rows.map(r => COLS[mode].map(c => r[c[0]] ?? ""))];
+$("#xl").onclick = () => saveXlsx((mode === "receipt" ? "영수증정리_" : "명함주소록_") + new Date().toISOString().slice(0,10) + ".xlsx", table());
+$("#cp").onclick = async () => { const t = table().map(r => r.join("\t")).join("\n"); try{ await navigator.clipboard.writeText(t); $("#msg").textContent = "표를 복사했어요. 엑셀이나 구글 시트에 붙여 넣으세요."; }catch(e){ prompt("복사하세요", t); } };
+draw();
+
+}
+</script>
+</body>
+</html>

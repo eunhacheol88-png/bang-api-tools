@@ -1,4 +1,12 @@
 /* 도구마다 다른 디자인: getdesign.md DESIGN.md 토큰 + 눈누 글꼴 (assets/fonts 에 직접 둠) */
+@font-face{font-family:'NanumBarunGothic';src:url('fonts/nanumbarungothic-700.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Arita-dotum-Medium';src:url('fonts/arita-dotum-medium-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'SeoulHangangM';src:url('fonts/seoulhangangm-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'NEXON Lv1 Gothic OTF';src:url('fonts/nexon-lv1-gothic-otf-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'twayair';src:url('fonts/twayair-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'KOTRA_BOLD-Bold';src:url('fonts/kotrabold-bold-normal.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:'KorailRoundGothicBold';src:url('fonts/korailroundgothicbold-700.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'ONE-Mobile-POP';src:url('fonts/one-mobile-pop-normal.woff') format('woff');font-weight:100 900;font-display:swap}
 @font-face{font-family:'GongGothicMedium';src:url('fonts/gonggothicmedium-normal.woff') format('woff');font-weight:100 900;font-display:swap}
 @font-face{font-family:'RIDIBatang';src:url('fonts/ridibatang-normal.woff') format('woff');font-weight:100 900;font-display:swap}
 @font-face{font-family:'KOTRA_GOTHIC';src:url('fonts/kotragothic-normal.woff') format('woff');font-weight:100 900;font-display:swap}
@@ -195,6 +203,78 @@ html body[data-theme=airbnb]{--canvas:#ffffff;--paper:#ffffff;--line:#dddddd;--l
 html body[data-theme=airbnb]{background:#ffffff}
 html:has(body[data-theme=airbnb]){background:#ffffff}
 html body[data-theme=airbnb] .nav b::before{background:#222222;box-shadow:inset -7px -7px 0 #ff385c}
+
+/* loom: Loom DESIGN.md + NanumBarunGothic */
+html body[data-theme=loom]{--canvas:#f7f8f9;--paper:#ffffff;--line:#e4e2e7;--line-strong:#cfcdd4;--ink:#292a2e;--ink2:#292a2e;--muted:#6b6f78;--faint:#8c8f97;
+ --blue:#1868db;--blue-press:#1352b3;--blue-soft:#e9f2fe;--on-accent:#ffffff;--link:#1868db;--focus:#1868db;--check:#1868db;--night:#1f1f21;--accent:#964ac0!important;
+ --none-soft:color-mix(in srgb,#292a2e 6%,#ffffff);--seg:color-mix(in srgb,#292a2e 7%,#f7f8f9);--hover:color-mix(in srgb,#292a2e 3%,#ffffff);--zebra:color-mix(in srgb,#292a2e 1.5%,#ffffff);
+ --r-card:24px;--r-btn:12px;--r-main:999px;--r-in:14px;--h1w:700;--h1ls:-.03em;--display:'NanumBarunGothic',var(--body)}
+html body[data-theme=loom]{background:#f7f8f9}
+html:has(body[data-theme=loom]){background:#f7f8f9}
+html body[data-theme=loom] .nav b::before{background:#292a2e;box-shadow:inset -7px -7px 0 #964ac0}
+
+/* square: Square DESIGN.md + Arita-dotum-Medium */
+html body[data-theme=square]{--canvas:#f7f7f7;--paper:#ffffff;--line:#e2e2e2;--line-strong:#cccccc;--ink:#1a1a1a;--ink2:#333333;--muted:#707070;--faint:#999999;
+ --blue:#006aff;--blue-press:#0055cc;--blue-soft:#e6f0ff;--on-accent:#ffffff;--link:#006aff;--focus:#006aff;--check:#006aff;--night:#000000;--accent:#c14f70!important;
+ --none-soft:color-mix(in srgb,#1a1a1a 6%,#ffffff);--seg:color-mix(in srgb,#1a1a1a 7%,#f7f7f7);--hover:color-mix(in srgb,#1a1a1a 3%,#ffffff);--zebra:color-mix(in srgb,#1a1a1a 1.5%,#ffffff);
+ --r-card:10px;--r-btn:6px;--r-main:50px;--r-in:6px;--h1w:700;--h1ls:-.03em;--display:'Arita-dotum-Medium',var(--body)}
+html body[data-theme=square]{background:#f7f7f7}
+html:has(body[data-theme=square]){background:#f7f7f7}
+html body[data-theme=square] .nav b::before{background:#1a1a1a;box-shadow:inset -7px -7px 0 #c14f70}
+
+/* eleven: ElevenLabs DESIGN.md + SeoulHangangM */
+html body[data-theme=eleven]{--canvas:#f5f5f5;--paper:#ffffff;--line:#e7e5e4;--line-strong:#d6d3d1;--ink:#0c0a09;--ink2:#292524;--muted:#777169;--faint:#a8a29e;
+ --blue:#292524;--blue-press:#0c0a09;--blue-soft:#f0efed;--on-accent:#ffffff;--link:#292524;--focus:#292524;--check:#292524;--night:#0c0a09;--accent:#c08552!important;
+ --none-soft:color-mix(in srgb,#0c0a09 6%,#ffffff);--seg:color-mix(in srgb,#0c0a09 7%,#f5f5f5);--hover:color-mix(in srgb,#0c0a09 3%,#ffffff);--zebra:color-mix(in srgb,#0c0a09 1.5%,#ffffff);
+ --r-card:16px;--r-btn:999px;--r-main:999px;--r-in:8px;--h1w:400;--h1ls:-.02em;--display:'SeoulHangangM',var(--body)}
+html body[data-theme=eleven]{background:#f5f5f5}
+html:has(body[data-theme=eleven]){background:#f5f5f5}
+html body[data-theme=eleven] .nav b::before{background:#0c0a09;box-shadow:inset -7px -7px 0 #c08552}
+
+/* apple: Apple DESIGN.md + NEXON Lv1 Gothic OTF */
+html body[data-theme=apple]{--canvas:#f5f5f7;--paper:#ffffff;--line:#e0e0e0;--line-strong:#d2d2d7;--ink:#1d1d1f;--ink2:#1d1d1f;--muted:#6e6e73;--faint:#86868b;
+ --blue:#0066cc;--blue-press:#004f9e;--blue-soft:#e8f1fb;--on-accent:#ffffff;--link:#0066cc;--focus:#0066cc;--check:#0066cc;--night:#1d1d1f;--accent:#ff375f!important;
+ --none-soft:color-mix(in srgb,#1d1d1f 6%,#ffffff);--seg:color-mix(in srgb,#1d1d1f 7%,#f5f5f7);--hover:color-mix(in srgb,#1d1d1f 3%,#ffffff);--zebra:color-mix(in srgb,#1d1d1f 1.5%,#ffffff);
+ --r-card:18px;--r-btn:999px;--r-main:999px;--r-in:11px;--h1w:700;--h1ls:-.03em;--display:'NEXON Lv1 Gothic OTF',var(--body)}
+html body[data-theme=apple]{background:#f5f5f7}
+html:has(body[data-theme=apple]){background:#f5f5f7}
+html body[data-theme=apple] .nav b::before{background:#1d1d1f;box-shadow:inset -7px -7px 0 #ff375f}
+
+/* coinbase: Coinbase DESIGN.md + twayair */
+html body[data-theme=coinbase]{--canvas:#f7f8fa;--paper:#ffffff;--line:#dee1e6;--line-strong:#c5cad2;--ink:#0a0b0d;--ink2:#0a0b0d;--muted:#5b616e;--faint:#7c828a;
+ --blue:#0052ff;--blue-press:#003ecc;--blue-soft:#eaf0ff;--on-accent:#ffffff;--link:#0052ff;--focus:#0052ff;--check:#0052ff;--night:#0a0b0d;--accent:#0052ff!important;
+ --none-soft:color-mix(in srgb,#0a0b0d 6%,#ffffff);--seg:color-mix(in srgb,#0a0b0d 7%,#f7f8fa);--hover:color-mix(in srgb,#0a0b0d 3%,#ffffff);--zebra:color-mix(in srgb,#0a0b0d 1.5%,#ffffff);
+ --r-card:16px;--r-btn:999px;--r-main:999px;--r-in:12px;--h1w:400;--h1ls:-.02em;--display:'twayair',var(--body)}
+html body[data-theme=coinbase]{background:#f7f8fa}
+html:has(body[data-theme=coinbase]){background:#f7f8fa}
+html body[data-theme=coinbase] .nav b::before{background:#0a0b0d;box-shadow:inset -7px -7px 0 #0052ff}
+
+/* intercom: Intercom DESIGN.md + KOTRA_BOLD-Bold */
+html body[data-theme=intercom]{--canvas:#f5f1ec;--paper:#ffffff;--line:#ebe7e1;--line-strong:#d3cec6;--ink:#111111;--ink2:#313130;--muted:#626260;--faint:#9c9fa5;
+ --blue:#111111;--blue-press:#313130;--blue-soft:#ebe7e1;--on-accent:#ffffff;--link:#111111;--focus:#111111;--check:#111111;--night:#000000;--accent:#ff5600!important;
+ --none-soft:color-mix(in srgb,#111111 6%,#ffffff);--seg:color-mix(in srgb,#111111 7%,#f5f1ec);--hover:color-mix(in srgb,#111111 3%,#ffffff);--zebra:color-mix(in srgb,#111111 1.5%,#ffffff);
+ --r-card:12px;--r-btn:8px;--r-main:8px;--r-in:8px;--h1w:400;--h1ls:-.02em;--display:'KOTRA_BOLD-Bold',var(--body)}
+html body[data-theme=intercom]{background:#f5f1ec}
+html:has(body[data-theme=intercom]){background:#f5f1ec}
+html body[data-theme=intercom] .nav b::before{background:#111111;box-shadow:inset -7px -7px 0 #ff5600}
+
+/* tesla: Tesla DESIGN.md + KorailRoundGothicBold */
+html body[data-theme=tesla]{--canvas:#f4f4f4;--paper:#ffffff;--line:#e2e2e2;--line-strong:#cfcfcf;--ink:#171a20;--ink2:#171a20;--muted:#5c5e62;--faint:#8e8e8e;
+ --blue:#3e6ae1;--blue-press:#3457b1;--blue-soft:#eef2fc;--on-accent:#ffffff;--link:#3e6ae1;--focus:#3e6ae1;--check:#3e6ae1;--night:#171a20;--accent:#3e6ae1!important;
+ --none-soft:color-mix(in srgb,#171a20 6%,#ffffff);--seg:color-mix(in srgb,#171a20 7%,#f4f4f4);--hover:color-mix(in srgb,#171a20 3%,#ffffff);--zebra:color-mix(in srgb,#171a20 1.5%,#ffffff);
+ --r-card:12px;--r-btn:4px;--r-main:4px;--r-in:4px;--h1w:700;--h1ls:-.02em;--display:'KorailRoundGothicBold',var(--body)}
+html body[data-theme=tesla]{background:#f4f4f4}
+html:has(body[data-theme=tesla]){background:#f4f4f4}
+html body[data-theme=tesla] .nav b::before{background:#171a20;box-shadow:inset -7px -7px 0 #3e6ae1}
+
+/* shopify: Shopify DESIGN.md + ONE-Mobile-POP */
+html body[data-theme=shopify]{--canvas:#fbfbf5;--paper:#ffffff;--line:#e4e4e7;--line-strong:#d4d4d8;--ink:#000000;--ink2:#000000;--muted:#52525b;--faint:#a1a1aa;
+ --blue:#000000;--blue-press:#3f3f46;--blue-soft:#c1fbd4;--on-accent:#ffffff;--link:#1e7a4f;--focus:#1e7a4f;--check:#000000;--night:#000000;--accent:#2fb36b!important;
+ --none-soft:color-mix(in srgb,#000000 6%,#ffffff);--seg:color-mix(in srgb,#000000 7%,#fbfbf5);--hover:color-mix(in srgb,#000000 3%,#ffffff);--zebra:color-mix(in srgb,#000000 1.5%,#ffffff);
+ --r-card:12px;--r-btn:999px;--r-main:999px;--r-in:8px;--h1w:400;--h1ls:-.02em;--display:'ONE-Mobile-POP',var(--body)}
+html body[data-theme=shopify]{background:#fbfbf5}
+html:has(body[data-theme=shopify]){background:#fbfbf5}
+html body[data-theme=shopify] .nav b::before{background:#000000;box-shadow:inset -7px -7px 0 #2fb36b}
 
 /* miro: Miro DESIGN.md + Cafe24Ssurround */
 html body[data-theme=miro]{--canvas:#fafafa;--paper:#ffffff;--line:#e0e2e8;--line-strong:#c7cad3;--ink:#1c1c1e;--ink2:#1c1c1e;--muted:#555a6a;--faint:#9095a0;

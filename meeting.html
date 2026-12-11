@@ -6,7 +6,7 @@
 <title>회의 할 일 추적판</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
-<link rel="stylesheet" href="assets/app.css?v=4">
+<link rel="stylesheet" href="assets/app.css?v=5">
 <style>
 
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap;margin-bottom:18px}
@@ -66,7 +66,7 @@
 @media(max-width:860px){.board,.newbox{grid-template-columns:1fr}.col{min-height:0}.row{grid-template-columns:1fr 1fr 36px}.row .in.what{grid-column:1/-1;order:-1}}
 
 </style>
-<link rel="stylesheet" href="assets/themes.css?v=1">
+<link rel="stylesheet" href="assets/themes.css?v=2">
 </head>
 <body data-font="miro" style="--accent:var(--blue)" data-theme="miro">
 <header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">회의 할 일 추적판</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
@@ -126,6 +126,7 @@
 <footer class="band foot"><div class="wrap">교육 시연용이에요. 주소 뒤에 ?team=우리팀 처럼 팀 코드를 붙이면 팀마다 따로 써요. 팀 코드를 아는 사람은 누구나 볼 수 있고 할 일 상태도 바꿀 수 있으니 민감한 내용은 올리지 마세요. 회의를 지우려면 올릴 때 정한 비밀번호가 필요해요. 15초마다 새로 불러와요.</div></footer>
 
 <script src="assets/api.js?v=3"></script>
+
 <script>
 {
 
@@ -365,6 +366,7 @@ $("#log").onclick = async e => {
 };
 $("#share").onclick = async () => { const u = new URL(location.href); u.search = ""; u.searchParams.set("team", team); try{ await navigator.clipboard.writeText(u.toString()); $("#share").textContent = "복사했어요"; }catch(e){ prompt("아래를 길게 눌러 복사하세요", u.toString()); } setTimeout(() => $("#share").textContent = "이 판 링크 복사", 1800); };
 window.__extract = extract;
+if(qs.get("from") === "minutes"){ const h = store.get("mt_handoff", null); if(h){ draft = {title:h.title||"", date:h.date||ymd(new Date()), attendees:h.attendees||[], decisions:h.decisions?.length ? h.decisions : [""], tasks:h.tasks?.length ? h.tasks : [{who:"",what:"",due:""}], pin:""}; store.set("mt_handoff", null); setTimeout(() => { showDraft(); $("#aiNote").textContent = "회의 녹음 회의록에서 가져온 초안이에요. 확인하고 비밀번호를 넣어 올리세요."; $("#draft").scrollIntoView({behavior:"smooth", block:"center"}); }, 300); } }
 load(); setInterval(() => { if(!document.hidden && !document.querySelector(".mt[open]")) load(); }, 15000);
 
 }

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차량 운행일지</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<link rel="stylesheet" href="assets/app.css?v=5">
+<style>
+
+.cars{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.form3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.km{font-family:var(--mono)}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;margin-bottom:14px}
+.kpi div{background:var(--paper);padding:14px 16px}.kpi b{display:block;font-family:var(--display);font-size:28px}.kpi span{font-size:12.5px;color:var(--muted)}
+.pur{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--none-soft)}
+.pur.w{background:var(--blue-soft);color:var(--blue)}.pur.c{background:#fff3df;color:#a15c00}
+@media(max-width:760px){.form3,.kpi{grid-template-columns:1fr 1fr}}
+
+</style>
+<link rel="stylesheet" href="assets/themes.css?v=2">
+</head>
+<body data-font="tesla" style="--accent:var(--blue)" data-theme="tesla">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">차량 운행일지</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero2">
+  <div>
+   <span class="eyebrow rise">API 없음 . 내 브라우저에 저장</span>
+   <h1 class="rise d1">차량 운행일지</h1>
+   <p class="lead rise d2">업무용 차를 탈 때마다 날짜.사용자.계기판 숫자.용도만 적으면 주행거리와 업무 사용 비율이 저절로 계산되고 국세청 「업무용승용차 운행기록부」 순서의 엑셀로 받을 수 있어요.</p>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+ <div class="cars" id="cars"></div>
+ <div class="split">
+  <section class="panel lift">
+   <h2 style="margin-bottom:14px">운행 한 건 적기</h2>
+   <div class="form3">
+    <div class="f"><label for="dt">날짜</label><input class="in" type="date" id="dt"></div>
+    <div class="f"><label for="dep">부서</label><input class="in" id="dep" placeholder="영업팀"></div>
+    <div class="f"><label for="who">사용자 (차를 쓴 사람)</label><input class="in" id="who" placeholder="홍길동"></div>
+    <div class="f"><label for="k1">출발 계기판 (km)</label><input class="in km" id="k1" inputmode="numeric"></div>
+    <div class="f"><label for="k2">도착 계기판 (km)</label><input class="in km" id="k2" inputmode="numeric"></div>
+    <div class="f"><label>주행거리</label><div class="in km" id="dist" style="display:flex;align-items:center;background:var(--none-soft)">0 km</div></div>
+   </div>
+   <div class="f"><label>용도</label><div class="seg" id="pur"><button type="button" data-p="work" aria-pressed="true">일반 업무</button><button type="button" data-p="commute" aria-pressed="false">출.퇴근</button><button type="button" data-p="private" aria-pressed="false">개인 용도</button></div></div>
+   <div class="f"><label for="memo">행선지.목적 (비고)</label><input class="in" id="memo" placeholder="본사 → 인천 거래처 미팅"></div>
+   <div class="btns"><button class="btn main" id="add" type="button">적기</button><span class="note" id="amsg"></span></div>
+   <p class="privacy" style="margin-top:14px">기록은 이 브라우저에만 저장돼요. 여러 사람이 한 차를 쓰면 각자 적고 연말에 엑셀을 합치거나 한 컴퓨터에서 적으세요. 브라우저 기록을 지우면 사라지니 달마다 엑셀로 받아 두세요.</p>
+  </section>
+  <section>
+   <div class="kpi" id="kpi"></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="seg" id="yr"></div><div class="btns"><button class="btn" id="xl" type="button">운행기록부 엑셀 받기</button></div></div>
+   <div class="tbl"><table><thead><tr><th>날짜</th><th>사용자</th><th>출발</th><th>도착</th><th>주행</th><th>용도</th><th>비고</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  </section>
+ </div>
+</div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI 채팅이나 종이 일지와 무엇이 다른가</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>AI는 기록을 쌓아 두지 못함</li><li>종이 일지는 연말에 합계를 다시 계산</li><li>출발 계기판 숫자를 매번 찾아 적어야 함</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>지난번 도착 숫자가 다음 출발에 자동으로</li><li>업무 사용 비율이 실시간으로</li><li>운행기록부 순서의 엑셀이 한 번에</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">교육 시연용이에요. 엑셀 칸 순서는 국세청 고시 「업무용승용차 운행기록부에 관한 별지 서식」을 따랐어요. 사용자는 운전자가 아니라 차를 쓴 사람이에요. 실제 신고 전에는 최신 서식과 세무 담당자 안내를 확인하세요. 기록은 이 브라우저에만 있어요.</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/api.js?v=3"></script>
+
+<script>
+{
+
+const SK = "carlog_v1";
+let S = store.get(SK, {cars:[{id:"c1", no:"12가 3456", model:"쏘나타", corp:"", bizno:""}], cur:"c1", logs:[], last:{}});
+let pur = "work", year = new Date().getFullYear();
+const save = () => store.set(SK, S);
+const car = () => S.cars.find(c => c.id === S.cur) || S.cars[0];
+const PN = {work:"일반 업무", commute:"출.퇴근", private:"개인"};
+$("#dt").value = new Date().toISOString().slice(0,10);
+function carsBar(){
+  $("#cars").innerHTML = S.cars.map(c => `<button class="chip" type="button" data-c="${c.id}" aria-pressed="${c.id === S.cur}">🚗 ${esc(c.no)} ${esc(c.model)}</button>`).join("") + `<button class="btn" id="addCar" type="button">+ 차 추가</button><button class="btn" id="editCar" type="button">이 차 정보</button>`;
+  $("#cars").querySelectorAll("[data-c]").forEach(b => b.onclick = () => { S.cur = b.dataset.c; save(); all(); });
+  $("#addCar").onclick = () => { const no = prompt("자동차 등록번호 (예: 12가 3456)"); if(!no) return; const model = prompt("차종 (예: 쏘나타)") || ""; const id = "c" + Date.now(); S.cars.push({id, no, model, corp:car().corp, bizno:car().bizno}); S.cur = id; save(); all(); };
+  $("#editCar").onclick = () => { const c = car(); const no = prompt("자동차 등록번호", c.no); if(no === null) return; c.no = no; c.model = prompt("차종", c.model) ?? c.model; c.corp = prompt("법인명(상호) — 엑셀 머리에 들어가요", c.corp) ?? c.corp; c.bizno = prompt("사업자등록번호", c.bizno) ?? c.bizno; save(); all(); };
+}
+function prefill(){ const L = S.logs.filter(l => l.car === S.cur).sort((a,b) => a.d.localeCompare(b.d) || a.k2 - b.k2); const last = L[L.length-1]; $("#k1").value = last ? last.k2 : ""; $("#k2").value = ""; dist();
+  if(S.last.who) $("#who").value = S.last.who; if(S.last.dep) $("#dep").value = S.last.dep; }
+const n = v => Number(String(v).replace(/[^\d.]/g,"")) || 0;
+const dist = () => { const d = n($("#k2").value) - n($("#k1").value); $("#dist").textContent = (d > 0 ? d.toLocaleString() : 0) + " km"; return d; };
+$("#k1").oninput = $("#k2").oninput = dist;
+$("#pur").onclick = e => { const b = e.target.closest("button"); if(!b) return; pur = b.dataset.p; $("#pur").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); };
+$("#add").onclick = () => {
+  const d = dist(); if(!$("#dt").value) return $("#amsg").textContent = "날짜를 넣어 주세요";
+  if(!$("#who").value.trim()) return $("#amsg").textContent = "차를 쓴 사람을 넣어 주세요";
+  if(d <= 0) return $("#amsg").textContent = "도착 계기판이 출발보다 커야 해요";
+  if(d > 2000) return $("#amsg").textContent = "하루 2,000km가 넘어요. 숫자를 확인해 주세요";
+  S.logs.push({id:Date.now().toString(36), car:S.cur, d:$("#dt").value, dep:$("#dep").value.trim(), who:$("#who").value.trim(), k1:n($("#k1").value), k2:n($("#k2").value), p:pur, memo:$("#memo").value.trim()});
+  S.last = {who:$("#who").value.trim(), dep:$("#dep").value.trim()}; save(); $("#memo").value = ""; $("#amsg").textContent = "적었어요"; setTimeout(() => $("#amsg").textContent = "", 1500); all();
+};
+function logs(){ return S.logs.filter(l => l.car === S.cur && l.d.startsWith(String(year))).sort((a,b) => a.d.localeCompare(b.d) || a.k1 - b.k1); }
+function all(){
+  carsBar();
+  const ys = [...new Set([new Date().getFullYear(), ...S.logs.filter(l => l.car === S.cur).map(l => +l.d.slice(0,4))])].sort((a,b) => b-a);
+  $("#yr").innerHTML = ys.map(y => `<button type="button" data-y="${y}" aria-pressed="${y === year}">${y}년</button>`).join("");
+  $("#yr").querySelectorAll("button").forEach(b => b.onclick = () => { year = +b.dataset.y; all(); });
+  const L = logs(), tot = L.reduce((a,l) => a + l.k2 - l.k1, 0), wk = L.filter(l => l.p !== "private").reduce((a,l) => a + l.k2 - l.k1, 0);
+  $("#kpi").innerHTML = `<div><b>${L.length}</b><span>운행 건수</span></div><div><b>${tot.toLocaleString()}</b><span>총 주행 km</span></div><div><b>${wk.toLocaleString()}</b><span>업무용 km (출퇴근 포함)</span></div><div><b>${tot ? Math.round(wk/tot*1000)/10 : 0}%</b><span>업무 사용 비율</span></div>`;
+  $("#tb").innerHTML = L.length ? L.slice().reverse().map(l => `<tr><td>${esc(l.d.slice(5).replace("-","."))}</td><td>${esc(l.who)}<div class="note">${esc(l.dep)}</div></td><td class="num">${l.k1.toLocaleString()}</td><td class="num">${l.k2.toLocaleString()}</td><td class="num"><b>${(l.k2-l.k1).toLocaleString()}</b></td><td><span class="pur ${l.p==="work"?"w":l.p==="commute"?"c":""}">${PN[l.p]}</span></td><td>${esc(l.memo)}</td><td><button class="btn" type="button" data-del="${l.id}" style="min-height:30px;padding:0 10px">×</button></td></tr>`).join("") : '<tr><td colspan="8" class="note" style="text-align:center;padding:24px">이 해에 적은 운행이 없어요</td></tr>';
+  $("#tb").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if(confirm("이 운행 기록을 지울까요?")){ S.logs = S.logs.filter(l => l.id !== b.dataset.del); save(); all(); } });
+  prefill();
+}
+$("#xl").onclick = () => {
+  const c = car(), L = logs(), tot = L.reduce((a,l) => a + l.k2 - l.k1, 0), cm = L.filter(l => l.p === "commute").reduce((a,l) => a + l.k2 - l.k1, 0), wk = L.filter(l => l.p === "work").reduce((a,l) => a + l.k2 - l.k1, 0);
+  const W = "일월화수목금토";
+  saveXlsx(`업무용승용차_운행기록부_${c.no.replace(/\s/g,"")}_${year}.xlsx`, [
+    ["업무용승용차 운행기록부"], [], ["사업연도", `${year}.01.01 ~ ${year}.12.31`, "", "법인명(상호)", c.corp, "사업자등록번호", c.bizno], [],
+    ["1. 기본정보"], ["① 차종", c.model, "② 자동차등록번호", c.no], [],
+    ["2. 업무용 사용비율 계산"],
+    ["③ 사용일자(요일)", "④ 사용자 부서", "④ 사용자 성명", "⑤ 주행 전 계기판의 거리(km)", "⑥ 주행 후 계기판의 거리(km)", "⑦ 주행거리(km)", "⑧ 출.퇴근용(km)", "⑨ 일반 업무용(km)", "⑩ 비고"],
+    ...L.map(l => { const dt = new Date(l.d + "T00:00"), dd = l.k2 - l.k1; return [`${l.d} (${W[dt.getDay()]})`, l.dep, l.who, l.k1, l.k2, dd, l.p === "commute" ? dd : "", l.p === "work" ? dd : "", l.memo + (l.p === "private" ? " (개인)" : "")]; }),
+    [], ["⑪ 사업연도 총주행거리(km)", tot, "⑫ 사업연도 업무용 사용거리(km)", cm + wk, "⑬ 업무사용비율(⑫/⑪)", tot ? Math.round((cm+wk)/tot*1000)/10 + "%" : "0%"]
+  ]);
+};
+all();
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>목소리 감정.말투 판정기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<link rel="stylesheet" href="assets/app.css?v=5">
+<style>
+
+.stage{display:grid;place-items:center;gap:14px;padding:26px 10px 10px;text-align:center}
+.mic{width:120px;height:120px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:40px;box-shadow:0 0 0 10px color-mix(in srgb,var(--ink) 8%,transparent);transition:transform .15s}
+.mic:hover{transform:scale(1.03)}.mic.on{background:#d92d20;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 20px rgba(217,45,32,.12)}}
+.clock{font-family:var(--mono);font-size:26px}
+.wave{display:flex;align-items:center;gap:3px;height:44px}.wave i{width:4px;border-radius:2px;background:var(--accent);height:6px;transition:height .08s}
+.script{font-size:15px;line-height:1.7;background:var(--none-soft);border-radius:var(--r-in);padding:12px 14px;color:var(--ink2)}
+.big1{font-family:var(--display);font-size:46px;line-height:1.1;margin:6px 0}
+.meters{display:grid;gap:12px;margin:18px 0}
+.mt{display:grid;grid-template-columns:5.5em 1fr 3em;gap:10px;align-items:center;font-size:14px}
+.mt .bar{height:10px;border-radius:999px;background:var(--none-soft);overflow:hidden}.mt .bar i{display:block;height:100%;border-radius:999px;background:var(--ink);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.mt b{font-family:var(--mono);text-align:right}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips2 span{font-size:13px;padding:5px 11px;border-radius:999px;background:var(--none-soft)}
+.chips2 span.top{background:var(--ink);color:#fff}
+.tips{margin:8px 0 0;padding-left:1.2em;line-height:1.75}
+.fb{font-size:17px;line-height:1.6;border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:14px 0}
+.hist{width:100%;font-size:13.5px}.hist td,.hist th{padding:6px 8px}
+
+</style>
+<link rel="stylesheet" href="assets/themes.css?v=2">
+</head>
+<body data-font="eleven" style="--accent:var(--blue)" data-theme="eleven">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">목소리 감정.말투 판정기</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero2">
+  <div>
+   <span class="eyebrow rise">Gemini 듣기 . 발표.응대.면접 연습</span>
+   <h1 class="rise d1">목소리 감정.말투 판정기</h1>
+   <p class="lead rise d2">말하고 멈추면 목소리에서 느껴지는 감정과 자신감.또렷함.말 빠르기.군말을 점수로 보여 주고 바로 고칠 점 세 가지를 알려 줘요. 연습할수록 기록이 쌓여요.</p>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+ <div id="kb"></div>
+ <div class="split">
+  <section class="panel lift">
+   <div class="seg" id="mode"><button type="button" data-m="present" aria-pressed="true">발표 연습</button><button type="button" data-m="call" aria-pressed="false">전화.고객 응대</button><button type="button" data-m="interview" aria-pressed="false">면접 답변</button></div>
+   <p class="script" id="script" style="margin-top:14px"></p>
+   <div class="stage"><button class="mic" id="mic" type="button" aria-label="녹음 시작">🎙</button><div class="wave" id="wave"></div><div class="clock" id="clock">00:00</div><div class="note" id="recNote">눌러서 말하고 다시 눌러 멈춰요. 10초~2분이 알맞아요.</div></div>
+   <div class="btns" style="justify-content:center"><label class="btn" style="cursor:pointer">녹음 파일 올리기<input type="file" id="file" accept="audio/*" hidden></label><button class="btn main" id="go" type="button" disabled>판정하기</button></div>
+   <audio id="player" controls hidden style="width:100%;margin-top:12px"></audio>
+   <p class="msg" id="msg"></p>
+   <p class="privacy">녹음은 넣어 둔 Gemini 키로 Google에만 보내요. 녹음 파일은 저장하지 않고 점수만 이 브라우저에 남겨요(아래에서 지울 수 있어요). 판정은 연습용 참고예요.</p>
+  </section>
+  <section class="panel" id="out"><p class="note" style="text-align:center;padding:60px 0">말하고 [판정하기]를 누르면 감정과 말투 점수가 나와요</p></section>
+ </div>
+ <section class="panel" style="margin-top:20px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>내 연습 기록</h2><button class="btn" id="clr" type="button">기록 모두 지우기</button></div><div class="tbl" style="margin-top:12px"><table class="hist"><thead><tr><th>때</th><th>연습</th><th>주된 감정</th><th>자신감</th><th>또렷함</th><th>말 빠르기</th><th>군말</th></tr></thead><tbody id="hist"></tbody></table></div></section>
+</div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI 채팅에 물어보는 것과 무엇이 다른가</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>글로 쓴 내용만 보고 판단함</li><li>매번 다른 기준으로 평가</li><li>연습한 기록이 남지 않음</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>목소리의 높낮이.빠르기.떨림으로 판정</li><li>늘 같은 항목과 점수</li><li>연습할 때마다 점수가 쌓여 나아지는 게 보임</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">교육 시연용이에요. 판정은 각자 넣은 Google AI 스튜디오(Gemini) 키로 해요. 녹음은 저장하지 않고 점수만 이 브라우저에 남아요. 감정 판정은 연습용 참고이고 사람을 평가하는 데 쓰지 마세요.</div></footer>
+
+<script src="assets/api.js?v=3"></script>
+<script src="assets/gemini.js?v=1"></script>
+<script>
+{
+
+const MODES = {
+  present:{name:"발표 연습", script:"예시 문장: 안녕하십니까. 이번 분기 영업 실적을 보고드리겠습니다. 매출은 지난 분기보다 12% 늘었고 신규 거래처는 다섯 곳입니다. 다음 분기에는 재구매율을 높이는 데 집중하겠습니다.", focus:"청중 앞 발표. 자신감, 또렷함, 속도, 강조"},
+  call:{name:"전화.고객 응대", script:"예시 문장: 네 고객님 불편을 드려 정말 죄송합니다. 말씀하신 주문은 지금 바로 확인해 보겠습니다. 오늘 오후 3시까지 결과를 문자로 안내해 드려도 괜찮으실까요?", focus:"고객 응대. 친절함과 공감, 차분함, 사과 표현, 말끝 처리"},
+  interview:{name:"면접 답변", script:"예시 질문: 본인의 강점을 한 가지 말해 주세요. (1분 안에 답해 보세요)", focus:"면접 답변. 자신감, 논리 흐름, 군말, 속도"}
+};
+const EMO = ["기쁨","평온","자신감","긴장","불안","짜증","슬픔"];
+const SCHEMA = {type:"OBJECT", properties:{
+  emotion:{type:"STRING", enum:EMO}, emotions:{type:"ARRAY", items:{type:"OBJECT", properties:{label:{type:"STRING", enum:EMO}, score:{type:"INTEGER"}}, required:["label","score"]}, description:"각 감정 0~100"},
+  confidence:{type:"INTEGER"}, clarity:{type:"INTEGER"}, warmth:{type:"INTEGER"}, energy:{type:"INTEGER"},
+  pace:{type:"STRING", enum:["너무 빠름","조금 빠름","알맞음","조금 느림","너무 느림"]}, cpm:{type:"INTEGER", description:"1분에 말한 음절 수 추정"},
+  intonation:{type:"STRING", description:"억양 한 줄 평"}, fillers:{type:"OBJECT", properties:{count:{type:"INTEGER"}, words:{type:"ARRAY", items:{type:"STRING"}}}},
+  feedback:{type:"STRING", description:"한 문장 총평"}, tips:{type:"ARRAY", items:{type:"STRING"}, description:"바로 고칠 점 3개"}, transcript:{type:"STRING"}},
+  required:["emotion","emotions","confidence","clarity","warmth","energy","pace","feedback","tips","transcript"]};
+let mode = "present", audio = null, mr = null, chunks = [], t0 = 0, tick = null, raf = 0;
+keyBox($("#kb"), () => upd());
+const upd = () => { $("#go").disabled = !audio || !gkey(); };
+$("#wave").innerHTML = "<i></i>".repeat(28);
+const setMode = m => { mode = m; $("#mode").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); $("#script").textContent = MODES[m].script; };
+$("#mode").onclick = e => { const b = e.target.closest("button"); if(b) setMode(b.dataset.m); };
+setMode("present");
+const setAudio = (blob) => { audio = blob; const p = $("#player"); p.src = URL.createObjectURL(blob); p.hidden = false; upd(); };
+$("#mic").onclick = async () => {
+  if(mr && mr.state === "recording"){ mr.stop(); return; }
+  try{
+    const st = await navigator.mediaDevices.getUserMedia({audio:true});
+    const type = ["audio/webm;codecs=opus","audio/mp4","audio/webm"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+    mr = new MediaRecorder(st, type ? {mimeType:type} : undefined); chunks = [];
+    const ac = new AudioContext(), an = ac.createAnalyser(); an.fftSize = 64; ac.createMediaStreamSource(st).connect(an); const buf = new Uint8Array(an.frequencyBinCount);
+    const bars = [...$("#wave").children];
+    const loop = () => { an.getByteFrequencyData(buf); bars.forEach((b,i) => b.style.height = (6 + buf[i % buf.length] / 255 * 38) + "px"); raf = requestAnimationFrame(loop); }; loop();
+    mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+    mr.onstop = () => { st.getTracks().forEach(t => t.stop()); ac.close(); cancelAnimationFrame(raf); bars.forEach(b => b.style.height = "6px"); clearInterval(tick); $("#mic").classList.remove("on"); $("#recNote").textContent = "다 했으면 [판정하기]. 다시 누르면 새로 녹음해요.";
+      setAudio(new Blob(chunks, {type:(mr.mimeType || "audio/webm").split(";")[0]})); };
+    mr.start(500); t0 = Date.now(); $("#mic").classList.add("on"); $("#recNote").textContent = "듣고 있어요. 다시 누르면 멈춰요.";
+    tick = setInterval(() => { const s = Math.floor((Date.now()-t0)/1000); $("#clock").textContent = String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); if(s >= 180) mr.stop(); }, 300);
+  }catch(e){ $("#recNote").textContent = "마이크를 쓸 수 없어요. 주소창 왼쪽에서 마이크를 허용해 주세요."; }
+};
+$("#file").onchange = e => { const f = e.target.files[0]; if(f) setAudio(f); e.target.value = ""; };
+$("#go").onclick = async () => {
+  $("#go").disabled = true; $("#msg").className = "msg"; $("#msg").innerHTML = '<span class="busy"></span>목소리를 듣는 중';
+  try{
+    const prompt = `첨부한 한국어 음성을 듣고 말하는 사람의 감정과 말투를 판정해 JSON으로 답하세요. 상황: ${MODES[mode].focus}.
+내용(단어 뜻)보다 목소리의 높낮이.빠르기.떨림.크기.쉼에서 느껴지는 것을 기준으로 판정하세요. 점수는 0~100 정수.
+emotions에는 ${EMO.join(", ")} 일곱 가지를 모두 넣고 emotion은 가장 높은 것. 군말은 "어", "음", "그", "저기" 같은 것.
+tips는 이 상황에서 바로 고칠 수 있는 구체적인 것 세 가지, 존댓말로 짧게. 목소리가 거의 없거나 알아들을 수 없으면 feedback에 그렇게 적으세요.`;
+    const r = await gemini([{text:prompt}, await blobPart(audio, audio.type || "audio/webm")], SCHEMA, {temperature:0.3});
+    draw(r); save(r); $("#msg").textContent = "";
+  }catch(e){ $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
+  upd();
+};
+const meter = (lab, v) => `<div class="mt"><span>${lab}</span><span class="bar"><i style="width:0" data-w="${Math.max(0,Math.min(100,v||0))}"></i></span><b>${v ?? "-"}</b></div>`;
+function draw(r){
+  const em = [...(r.emotions||[])].sort((a,b) => b.score - a.score);
+  $("#out").innerHTML = `<span class="eyebrow">${MODES[mode].name} 판정</span><div class="big1">${esc(r.emotion)}</div>
+    <div class="chips2">${em.map((e,i) => `<span class="${i===0?"top":""}">${esc(e.label)} ${e.score}</span>`).join("")}</div>
+    <p class="fb">${esc(r.feedback)}</p>
+    <div class="meters">${meter("자신감", r.confidence)}${meter("또렷함", r.clarity)}${meter("따뜻함", r.warmth)}${meter("활기", r.energy)}</div>
+    <div class="kv" style="grid-template-columns:auto 1fr"><span class="note">말 빠르기</span><b style="text-align:right">${esc(r.pace)}${r.cpm ? ` (1분에 약 ${r.cpm}음절)` : ""}</b><span class="note">억양</span><span style="text-align:right">${esc(r.intonation || "-")}</span><span class="note">군말</span><span style="text-align:right">${r.fillers?.count ?? 0}번 ${esc((r.fillers?.words||[]).join(", "))}</span></div>
+    <h3 style="margin-top:18px">바로 고칠 점</h3><ol class="tips">${(r.tips||[]).map(t => `<li>${esc(t)}</li>`).join("")}</ol>
+    <details style="margin-top:14px"><summary class="note" style="cursor:pointer">받아쓴 말 보기</summary><p class="script" style="margin-top:8px">${esc(r.transcript)}</p></details>`;
+  requestAnimationFrame(() => $("#out").querySelectorAll(".bar i").forEach(i => i.style.width = i.dataset.w + "%"));
+}
+const HK = "voice_hist_v1";
+function save(r){ const h = store.get(HK, []); h.unshift({t:Date.now(), m:MODES[mode].name, e:r.emotion, c:r.confidence, cl:r.clarity, p:r.pace, f:r.fillers?.count ?? 0}); store.set(HK, h.slice(0,30)); hist(); }
+function hist(){ const h = store.get(HK, []);
+  $("#hist").innerHTML = h.length ? h.map(x => `<tr><td>${new Date(x.t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(x.m)}</td><td>${esc(x.e)}</td><td>${x.c}</td><td>${x.cl}</td><td>${esc(x.p)}</td><td>${x.f}번</td></tr>`).join("") : '<tr><td colspan="7" class="note" style="text-align:center;padding:16px">아직 기록이 없어요</td></tr>'; }
+$("#clr").onclick = () => { if(confirm("이 브라우저에 남긴 연습 기록을 모두 지울까요?")){ store.set(HK, []); hist(); } };
+hist();
+
+}
+</script>
+</body>
+</html>

@@ -151,3 +151,22 @@ td.num{font-family:var(--mono);font-size:13.5px;white-space:nowrap}
 @media(max-width:860px){.split{grid-template-columns:1fr}}
 tr.row-bad td{background:var(--bad-soft)!important}
 tr.row-warn td{background:var(--warn-soft)!important}
+
+/* Gemini 키 상자 */
+.kb{display:grid;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card,12px);padding:16px 18px;margin-bottom:16px}
+.kb.ok{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}
+.kb-dot{width:9px;height:9px;border-radius:50%;background:#1aae39;box-shadow:0 0 0 4px #e2f5e6}
+.kb code{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.kb-sp{flex:1}
+.kb-t{display:grid;gap:3px}.kb-t span{font-size:13.5px;color:var(--muted)}
+.kb-row{display:flex;gap:8px}.kb-row .in{flex:1;min-width:0}
+.kb-how{font-size:13.5px;color:var(--ink2)}.kb-how summary{cursor:pointer;color:var(--link,var(--blue));font-weight:600}
+.kb-how ol{margin:8px 0 0;padding-left:1.3em;line-height:1.7}
+.drop{display:grid;place-items:center;gap:8px;text-align:center;border:1.5px dashed var(--line-strong);border-radius:var(--r-card,12px);background:var(--paper);padding:28px 18px;cursor:pointer;transition:border-color .15s,background .15s}
+.drop.over,.drop:hover{border-color:var(--blue);background:var(--blue-soft)}
+.drop b{font-size:16px}.drop span{font-size:13.5px;color:var(--muted)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.thumbs div{position:relative;width:84px;height:84px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--none-soft);display:grid;place-items:center;font-size:12px;color:var(--muted);text-align:center;padding:4px}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:1}
+.privacy{font-size:12.5px;color:var(--muted);background:var(--none-soft);border-radius:var(--r-in,6px);padding:10px 12px;line-height:1.55}

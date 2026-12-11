@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회의 녹음 회의록</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<link rel="stylesheet" href="assets/app.css?v=5">
+<style>
+
+.rec{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.recbtn{width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:22px;box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 18%,transparent)}
+.recbtn.on{background:#d92d20;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(217,45,32,.15)}}
+.clock{font-family:var(--mono);font-size:22px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:14px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+audio{width:100%;margin-top:10px}
+.out h3{font-size:15px;margin:18px 0 8px;color:var(--ink2)}
+.out ul{margin:0;padding-left:1.2em;line-height:1.7}
+.out .sum{font-size:16px;line-height:1.7;background:var(--blue-soft);border-radius:var(--r-in);padding:14px 16px}
+.tk{display:grid;grid-template-columns:6em 1fr 7em;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.tk b{color:var(--ink)}.tk span:last-child{color:var(--muted);text-align:right}
+.tr{max-height:320px;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.7;background:var(--none-soft);border-radius:var(--r-in);padding:12px 14px}
+
+</style>
+<link rel="stylesheet" href="assets/themes.css?v=2">
+</head>
+<body data-font="loom" style="--accent:var(--blue)" data-theme="loom">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">회의 녹음 회의록</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero2">
+  <div>
+   <span class="eyebrow rise">Gemini 듣기 . 회의록과 할 일까지</span>
+   <h1 class="rise d1">회의 녹음 회의록</h1>
+   <p class="lead rise d2">회의를 녹음하거나 녹음 파일을 올리면 요약.결정사항.담당자별 할 일.받아쓰기를 정해진 양식으로 만들어요. 할 일은 회의 추적판에 바로 올릴 수 있어요.</p>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+ <div id="kb"></div>
+ <div class="split">
+  <section class="panel lift">
+   <h2 style="margin-bottom:14px">녹음하거나 파일 올리기</h2>
+   <div class="rec"><button class="recbtn" id="rec" type="button" aria-label="녹음 시작">●</button><div><div class="clock" id="clock">00:00</div><div class="note" id="recNote">눌러서 녹음을 시작해요. 마이크 허용을 눌러 주세요.</div></div></div>
+   <div class="or">또는</div>
+   <label class="drop" id="drop"><input type="file" id="file" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.webm,.ogg" hidden><b>녹음 파일을 끌어다 놓거나 눌러서 고르세요</b><span>m4a, mp3, wav 등. 18MB까지 (휴대폰 녹음 약 20~60분)</span></label>
+   <audio id="player" controls hidden></audio>
+   <div class="row2" style="margin-top:14px"><div class="f"><label for="att">참석자 (쉼표로, 선택)</label><input class="in" id="att" placeholder="김지훈, 박소영"></div><div class="f"><label for="ctx">회의 이름 (선택)</label><input class="in" id="ctx" placeholder="마케팅팀 주간회의"></div></div>
+   <div class="btns"><button class="btn main" id="go" type="button" disabled>회의록 만들기</button></div>
+   <p class="msg" id="msg"></p>
+   <p class="privacy">녹음은 넣어 둔 Gemini 키로 Google에만 보내고 이 화면 밖에는 저장하지 않아요. 녹음 전에 참석자에게 녹음한다고 알려 주세요.</p>
+  </section>
+  <section class="panel out" id="out"><p class="note" style="text-align:center;padding:40px 0">회의록이 여기에 나와요</p></section>
+ </div>
+</div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI 채팅에 녹음을 올리는 것과 무엇이 다른가</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>회의록 양식이 매번 다르게 나옴</li><li>할 일을 다시 옮겨 적어 팀에 알려야 함</li><li>긴 녹음은 어떻게 올리는지부터 헤맴</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>늘 같은 양식(요약.결정.할 일.다음 볼 것)</li><li>버튼 하나로 팀 회의 추적판에 할 일이 올라감</li><li>브라우저에서 바로 녹음하고 바로 정리</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">교육 시연용이에요. 녹음 듣기는 각자 넣은 Google AI 스튜디오(Gemini) 키로 해요. 녹음과 회의록은 저장하지 않아요. 녹음은 참석자 동의를 받고 하세요.</div></footer>
+
+<script src="assets/api.js?v=3"></script>
+<script src="assets/gemini.js?v=1"></script>
+<script>
+{
+
+const SCHEMA = {type:"OBJECT", properties:{
+  title:{type:"STRING"}, date:{type:"STRING",description:"YYYY-MM-DD, 녹음에 없으면 빈 문자열"}, attendees:{type:"ARRAY",items:{type:"STRING"}},
+  summary:{type:"STRING",description:"세 문장 이내 요약"}, points:{type:"ARRAY",items:{type:"STRING"},description:"논의한 내용"},
+  decisions:{type:"ARRAY",items:{type:"STRING"},description:"확정된 것만"},
+  tasks:{type:"ARRAY",items:{type:"OBJECT",properties:{who:{type:"STRING"},what:{type:"STRING"},due:{type:"STRING",description:"YYYY-MM-DD 또는 빈 문자열"}},required:["what"]}},
+  open:{type:"ARRAY",items:{type:"STRING"},description:"정하지 못하고 넘긴 것"},
+  transcript:{type:"STRING",description:"말한 사람 구분한 받아쓰기. 화자1: ... 형식"}}, required:["title","summary","decisions","tasks","transcript"]};
+let audio = null, mr = null, chunks = [], t0 = 0, tick = null, result = null;
+keyBox($("#kb"), () => upd());
+const upd = () => { $("#go").disabled = !audio || !gkey(); };
+const setAudio = (blob, name) => { audio = {blob, name}; const p = $("#player"); p.src = URL.createObjectURL(blob); p.hidden = false; upd(); $("#msg").className = "msg"; $("#msg").textContent = `${name} (${(blob.size/1048576).toFixed(1)}MB) 준비됐어요.`; };
+$("#rec").onclick = async () => {
+  if(mr && mr.state === "recording"){ mr.stop(); return; }
+  try{
+    const st = await navigator.mediaDevices.getUserMedia({audio:true});
+    const type = ["audio/webm;codecs=opus","audio/mp4","audio/webm"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+    mr = new MediaRecorder(st, type ? {mimeType:type, audioBitsPerSecond:32000} : undefined); chunks = [];
+    mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+    mr.onstop = () => { st.getTracks().forEach(t => t.stop()); clearInterval(tick); $("#rec").classList.remove("on"); $("#rec").textContent = "●"; $("#recNote").textContent = "녹음을 마쳤어요. 다시 누르면 새로 녹음해요.";
+      const bt = (mr.mimeType || "audio/webm").split(";")[0]; setAudio(new Blob(chunks, {type:bt}), "회의 녹음"); };
+    mr.start(1000); t0 = Date.now(); $("#rec").classList.add("on"); $("#rec").textContent = "■"; $("#recNote").textContent = "녹음 중이에요. 다시 누르면 멈춰요.";
+    tick = setInterval(() => { const s = Math.floor((Date.now()-t0)/1000); $("#clock").textContent = String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); }, 500);
+  }catch(e){ $("#recNote").textContent = "마이크를 쓸 수 없어요. 주소창 왼쪽에서 마이크를 허용해 주세요."; }
+};
+$("#file").onchange = e => { const f = e.target.files[0]; if(f) setAudio(f, f.name); e.target.value = ""; };
+const dp = $("#drop");
+["dragover","dragenter"].forEach(t => dp.addEventListener(t, e => { e.preventDefault(); dp.classList.add("over"); }));
+["dragleave","drop"].forEach(t => dp.addEventListener(t, e => { e.preventDefault(); dp.classList.remove("over"); }));
+dp.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if(f) setAudio(f, f.name); });
+$("#go").onclick = async () => {
+  if(audio.blob.size > 18e6){ $("#msg").className = "msg err"; $("#msg").textContent = "파일이 18MB를 넘어요. 회의를 나눠서 올려 주세요."; return; }
+  $("#go").disabled = true; $("#msg").className = "msg"; $("#msg").innerHTML = '<span class="busy"></span>녹음을 듣고 회의록을 쓰는 중이에요. 길이에 따라 1~3분 걸려요';
+  try{
+    const today = new Date().toISOString().slice(0,10);
+    const prompt = `첨부한 회의 녹음을 듣고 한국어 회의록을 JSON으로 만드세요. 오늘 날짜: ${today}.
+${$("#ctx").value ? "회의 이름: " + $("#ctx").value + "\n" : ""}${$("#att").value ? "참석자: " + $("#att").value + " (목소리로 누구인지 알 수 있으면 이 이름을 쓰고, 모르면 화자1, 화자2)\n" : ""}규칙: 녹음에 없는 내용은 만들지 말 것. 결정사항은 확정된 것만, 정하지 못한 것은 open에. 할 일은 담당자와 기한이 녹음에 나오면 넣고 없으면 빈 문자열. "다음 주 화요일" 같은 기한은 오늘 날짜 기준 YYYY-MM-DD로. 받아쓰기는 말한 순서대로.`;
+    result = await gemini([{text:prompt}, await blobPart(audio.blob, audio.blob.type || "audio/webm")], SCHEMA);
+    if(!result.date) result.date = today;
+    if($("#att").value && !(result.attendees||[]).length) result.attendees = $("#att").value.split(",").map(s => s.trim()).filter(Boolean);
+    draw(); $("#msg").textContent = "회의록이 나왔어요. 담당자와 기한이 맞는지 확인하세요.";
+  }catch(e){ $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
+  upd();
+};
+function text(){
+  const r = result; return [`[회의록] ${r.title}`, `일시: ${r.date}`, `참석: ${(r.attendees||[]).join(", ") || "-"}`, "", "■ 요약", r.summary, "",
+    "■ 논의 내용", ...(r.points||[]).map(x => "- " + x), "", "■ 결정사항", ...(r.decisions||[]).map((x,i) => `${i+1}. ${x}`), "",
+    "■ 할 일", ...(r.tasks||[]).map((t,i) => `${i+1}. ${t.what} / 담당: ${t.who || "-"} / 기한: ${t.due || "-"}`), "", "■ 다음에 다시 볼 것", ...(r.open||[]).map(x => "- " + x)].join("\n");
+}
+function draw(){
+  const r = result, li = a => (a||[]).length ? "<ul>" + a.map(x => `<li>${esc(x)}</li>`).join("") + "</ul>" : '<p class="note">없음</p>';
+  $("#out").innerHTML = `<h2>${esc(r.title)}</h2><p class="note">${esc(r.date)} . 참석 ${esc((r.attendees||[]).join(", ") || "-")}</p>
+    <h3>요약</h3><div class="sum">${esc(r.summary)}</div>
+    <h3>결정사항</h3>${li(r.decisions)}
+    <h3>할 일</h3>${(r.tasks||[]).length ? r.tasks.map(t => `<div class="tk"><b>${esc(t.who || "담당자 없음")}</b><span>${esc(t.what)}</span><span>${esc(t.due || "기한 없음")}</span></div>`).join("") : '<p class="note">없음</p>'}
+    <h3>논의 내용</h3>${li(r.points)}<h3>다음에 다시 볼 것</h3>${li(r.open)}
+    <div class="btns" style="margin:18px 0"><button class="btn main" id="toBoard" type="button">할 일을 회의 추적판에 올리기</button><button class="btn" id="cp" type="button">회의록 복사</button><button class="btn" id="dl" type="button">텍스트 파일로 받기</button></div>
+    <details><summary class="note" style="cursor:pointer">받아쓰기 전체 보기</summary><div class="tr">${esc(r.transcript)}</div></details>`;
+  $("#cp").onclick = async () => { try{ await navigator.clipboard.writeText(text()); $("#cp").textContent = "복사했어요"; }catch(e){ prompt("복사하세요", text()); } };
+  $("#dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text() + "\n\n■ 받아쓰기\n" + r.transcript], {type:"text/plain;charset=utf-8"})); a.download = `회의록_${r.date}.txt`; a.click(); };
+  $("#toBoard").onclick = () => {
+    const team = prompt("올릴 팀 코드를 넣어 주세요 (회의 추적판 주소의 ?team= 뒤 글자)", store.get("mt_last_team", "demo")); if(!team) return;
+    store.set("mt_last_team", team.trim());
+    store.set("mt_handoff", {title:r.title, date:r.date, attendees:r.attendees||[], decisions:r.decisions||[], tasks:(r.tasks||[]).map(t => ({who:t.who||"", what:t.what, due:/^\d{4}-\d{2}-\d{2}$/.test(t.due||"") ? t.due : ""}))});
+    window.open("meeting.html?from=minutes&team=" + encodeURIComponent(team.trim()), "_blank");
+  };
+}
+
+}
+</script>
+</body>
+</html>
