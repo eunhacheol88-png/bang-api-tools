@@ -84,7 +84,7 @@ let hits=[], cur="", src="fsc";
 const ask=(body)=>callApi("fsc-corp",body);
 
 $("#sf").onsubmit=async e=>{e.preventDefault();const q=$("#q").value.trim();if(!q)return;const b=$("#go");b.disabled=true;$("#msg").className="msg";$("#msg").innerHTML='<span class="busy"></span>금융위원회 자료에서 찾는 중';
-  try{const d=await ask({action:"search",q});hits=d.items.map(h=>({...h,code:h.code||h.crno}));$("#hits").innerHTML=hits.map(h=>`<button type="button" data-c="${h.code}" aria-pressed="false">${esc(h.name)}${h.stock?`<small>${h.stock}</small>`:h.crno?`<small>${esc((h.ceo||"").slice(0,8))}</small>`:""}</button>`).join("");$("#msg").textContent=hits.length?"회사를 고르세요":"찾는 회사가 없습니다. DART에는 공시 의무가 있는 회사만 있습니다.";if(hits.length===1)openFsc(hits[0].code)}
+  try{const d=await ask({action:"search",q});hits=d.items.map(h=>({...h,code:h.code||h.crno}));$("#hits").innerHTML=hits.map(h=>`<button type="button" data-c="${h.code}" aria-pressed="false">${esc(h.name)}${h.stock?`<small>${h.stock}</small>`:h.crno?`<small>${esc((h.ceo||"").slice(0,8))}</small>`:""}</button>`).join("");$("#msg").textContent=hits.length?"회사를 고르세요":"찾는 회사가 없습니다. 금융위원회 자료에는 외부감사 대상 등 일부 법인만 있습니다. 정식 회사 이름으로 다시 찾아보세요.";if(hits.length===1)openFsc(hits[0].code)}
   catch(err){$("#msg").className="msg err";$("#msg").textContent="찾지 못했습니다: "+err.message}finally{b.disabled=false}};
 $("#hits").onclick=e=>{const b=e.target.closest("button");if(b)openFsc(b.dataset.c)};
 async function openFsc(crno){
