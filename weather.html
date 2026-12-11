@@ -3,90 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>행사.현장 날씨 예보</title>
+<title>야외 작업.행사 판단판</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
 <link rel="stylesheet" href="assets/app.css?v=5">
 <style>
 
-body[data-font=gmarket]{--display:"GmarketSansMedium",var(--body)}
-@font-face{font-family:"GmarketSansMedium";src:url(https://cdn.jsdelivr.net/npm/@noonnu/gmarket-sans-medium@0.1.0/fonts/gmarketsansmedium-normal.woff) format("woff");font-display:swap}
-.bar2{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:12px;align-items:end}
-.bar2 .f{margin:0}
-.verdict{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;border-radius:16px;padding:24px 28px;margin:18px 0;border:1px solid var(--line);background:#fff}
-.verdict .big{font-family:var(--display);font-size:clamp(30px,4vw,46px);line-height:1}
-.verdict h2{font-family:var(--display);font-size:24px;margin:0 0 6px}
-.verdict p{margin:0;color:var(--muted);line-height:1.6}
-.verdict.ok{background:#eefaf1;border-color:#bfe6c8}.verdict.ok h2{color:#166b2a}
-.verdict.warn{background:#fff6ec;border-color:#f5d2b5}.verdict.warn h2{color:#b04a00}
-.verdict.bad{background:#fdecea;border-color:#f1c9c2}.verdict.bad h2{color:#b42318}
-.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
-.day{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit}
-.day[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px #e8f2fc}
-.day b{display:block;font-size:15px}.day .t{font-family:var(--display);font-size:24px;margin:6px 0}
-.day .t span{color:#2f6fd6}.day .t em{font-style:normal;color:#d6402b}
-.day small{color:var(--muted);font-size:12.5px}
-.hours{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
-.hr{flex:none;width:86px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;font-size:13px}
-.hr.in{border-color:var(--accent);background:#f5f9ff}
-.hr .ic{font-size:26px;margin:4px 0}
-.hr .tp{font-family:var(--display);font-size:20px}
-.hr .pp{color:#2f6fd6;font-weight:700}
-.hr .ws{color:var(--muted)}
-.hr.risk{border-color:#f1c9c2;background:#fff7f6}
-.src{font-size:12.5px;color:var(--muted);margin-top:10px}
-@media(max-width:860px){.bar2{grid-template-columns:1fr 1fr}.days{grid-template-columns:repeat(2,minmax(0,1fr))}.verdict{grid-template-columns:1fr}}
+.sites{display:grid;gap:16px}
+.site{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;animation:rise .5s both}
+.site-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line)}
+.site-h h2{font-size:21px}.site-h .sub{font-size:13px;color:var(--muted)}
+.typ{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--none-soft);margin-left:6px;vertical-align:3px}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap}
+.dtab{border:1px solid var(--line-strong);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:13px}
+.dtab[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.dtab i{font-style:normal;margin-left:4px}
+.vd{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:18px 20px}
+.vd .em{font-size:42px;line-height:1}
+.vd h3{font-family:var(--display);font-size:24px;margin:0 0 4px}
+.vd.ok h3{color:#166b2a}.vd.warn h3{color:#b04a00}.vd.bad h3{color:#b42318}
+.acts2{margin:0;padding:0 20px 14px 40px;line-height:1.75;font-size:14.5px}
+.acts2 li b{font-weight:700}
+.hours{display:flex;gap:6px;overflow-x:auto;padding:4px 20px 14px}
+.hr{flex:none;width:74px;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:12.5px;background:var(--paper)}
+.hr.in{background:var(--blue-soft);border-color:color-mix(in srgb,var(--blue) 40%,transparent)}
+.hr.s1{box-shadow:inset 0 -4px 0 #f5b041}.hr.s2{box-shadow:inset 0 -4px 0 #e67e22}.hr.s3{box-shadow:inset 0 -4px 0 #c0392b}.hr.rain{box-shadow:inset 0 -4px 0 #2f6fd6}
+.hr .ic{font-size:22px;margin:2px 0}.hr .tp{font-family:var(--display);font-size:17px}.hr .fl{color:var(--muted)}
+.air{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 20px 16px;font-size:13.5px}
+.g{font-weight:700;padding:3px 9px;border-radius:999px}.g1{background:#e3f1ff;color:#0b5cad}.g2{background:#e7f6ea;color:#1a7f37}.g3{background:#fff3df;color:#a15c00}.g4{background:#fdecea;color:#c4281c}
+.site-f{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--ink) 2%,var(--paper))}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.addf{display:grid;grid-template-columns:1.4fr 1.2fr 1fr .8fr .8fr auto;gap:8px;align-items:end}
+.addf .f{margin:0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+@media(max-width:860px){.rules{grid-template-columns:1fr 1fr}.addf{grid-template-columns:1fr 1fr}}
 
 </style>
 <link rel="stylesheet" href="assets/themes.css?v=2">
 </head>
 <body data-font="gmarket" style="--accent:var(--blue)" data-theme="airbnb">
-<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">행사.현장 날씨 예보</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">야외 작업.행사 판단판</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
 
 <section class="band">
  <div class="wrap hero2">
   <div>
-   <span class="eyebrow rise">기상청 단기예보 . 진행 여부 바로 판단</span>
-   <h1 class="rise d1">행사.현장 날씨 예보</h1>
-   <p class="lead rise d2">행사나 야외 작업 장소와 시간을 고르면 기상청 단기예보로 그 시간대 비.바람을 확인하고 진행해도 되는지 바로 알려 줍니다.</p>
+   <span class="eyebrow rise">기상청 예보 + 에어코리아 + 고용노동부 폭염 기준</span>
+   <h1 class="rise d1">야외 작업.행사 판단판</h1>
+   <p class="lead rise d2">우리 현장과 행사장을 저장해 두면 앞으로 사흘 동안 그 시간대의 체감온도.비.바람.미세먼지를 회사 기준으로 판정하고 해야 할 조치를 적어 줘요. 판정 결과는 공지 읽음 확인판에 바로 올려 누가 확인했는지까지 남겨요.</p>
   </div>
  </div>
 </section>
 
 <main class="band" style="padding-top:0">
 <div class="wrap">
- <section class="panel lift rise d3">
-  <div class="bar2">
-   <div class="f"><label for="place">행사.작업 장소</label><select class="in" id="place"></select></div>
-   <div class="f"><label for="day">날짜</label><select class="in" id="day"></select></div>
-   <div class="f"><label for="from">시작 시각</label><select class="in" id="from"></select></div>
-   <div class="f"><label for="to">끝 시각</label><select class="in" id="to"></select></div>
-   <button class="btn main" id="go" type="button">예보 보기</button>
+ <section class="panel lift" style="margin-bottom:16px">
+  <h2 style="margin-bottom:12px">우리 현장.행사장</h2>
+  <div class="addf">
+   <div class="f"><label for="nm">이름</label><input class="in" id="nm" placeholder="예: 인천 물류센터 하역장"></div>
+   <div class="f"><label for="pl">가까운 곳</label><select class="in" id="pl"></select></div>
+   <div class="f"><label for="ty">종류</label><select class="in" id="ty"><option value="work">옥외 작업</option><option value="event">야외 행사</option></select></div>
+   <div class="f"><label for="f1">시작</label><select class="in" id="f1"></select></div>
+   <div class="f"><label for="f2">끝</label><select class="in" id="f2"></select></div>
+   <button class="btn main" id="add" type="button">추가</button>
   </div>
-  <div class="acts" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="here" type="button">📍 지금 내 위치로</button><span class="hint" id="msg"></span></div>
+  <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;font-size:14px">우리 회사 기준 고치기</summary>
+   <div class="rules" style="margin-top:10px">
+    <div class="f"><label for="rPop">행사: 비 올 확률 몇 % 이상이면 대비</label><input class="in" id="rPop" inputmode="numeric"></div>
+    <div class="f"><label for="rWind">천막.가설물: 바람 몇 m/s 이상이면 철거 검토</label><input class="in" id="rWind" inputmode="numeric"></div>
+    <div class="f"><label for="rCold">겨울 체감온도 몇 도 이하면 방한 대책</label><input class="in" id="rCold" inputmode="numeric"></div>
+    <div class="f"><label for="rDust">미세먼지 어느 단계부터 마스크 지급</label><select class="in" id="rDust"><option value="3">나쁨</option><option value="4">매우 나쁨</option></select></div>
+   </div>
+   <p class="note">여름 폭염 단계(체감온도 33.35.38도)는 고용노동부 기준이라 바꿀 수 없게 두었어요.</p>
+  </details>
+  <div class="legend"><span><i style="background:#f5b041"></i>체감 33도 이상</span><span><i style="background:#e67e22"></i>35도 이상</span><span><i style="background:#c0392b"></i>38도 이상</span><span><i style="background:#2f6fd6"></i>비.바람 기준 넘음</span></div>
  </section>
- <div id="out"></div>
+ <div class="sites" id="sites"></div>
 </div>
 </main>
 
 <section class="band why">
  <div class="wrap">
-  <h2>AI에게 물어보면 안 되는 이유</h2>
+  <h2>AI 채팅에 물어보는 것과 무엇이 다른가</h2>
   <div class="cmp">
-   <div><h3>AI 채팅에 물어보면</h3><ul><li>오늘 발표된 기상청 예보를 직접 보지 못함</li><li>우리 행사 시간대만 골라 판단해 주지 못함</li><li>물을 때마다 기준이 달라짐</li></ul></div>
-   <div><h3>이 도구를 쓰면</h3><ul><li>3시간마다 새로 나오는 기상청 단기예보를 그대로</li><li>행사 시간의 비.바람만 골라 진행 여부 판단</li><li>강수확률 60%, 바람 9m/s 같은 같은 기준으로</li></ul></div>
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>오늘 발표된 기상청 예보를 직접 보지 못함</li><li>폭염 단계 기준을 매번 다르게 말함</li><li>현장마다 따로 물어봐야 함</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>3시간마다 새로 나오는 기상청 예보를 그대로</li><li>고용노동부 체감온도 단계와 우리 회사 기준으로 늘 같게</li><li>현장 여러 곳을 한 화면에서, 공지까지 한 번에</li></ul></div>
   </div>
+  <!--alt--><h2 class="alt-h">네이버 날씨.기상청 날씨누리와 무엇이 다른가</h2>
+  <div class="cmp alt"><div><h3>네이버 날씨.기상청 날씨누리로 하면</h3><ul><li>날씨만 보여 주고 판단은 내 몫</li><li>폭염 단계 기준을 따로 찾아봐야 함</li><li>현장 여러 곳을 따로 검색하고 공지는 또 따로</li></ul></div><div><h3>이 도구를 쓰면</h3><ul><li>체감온도로 고용노동부 33.35.38도 단계를 자동 판정</li><li>우리 회사 비.바람.미세먼지 기준까지 함께</li><li>현장 여러 곳을 한 화면에, 공지판으로 확인까지</li></ul></div></div><!--/alt-->
  </div>
 </section>
-<footer class="band foot"><div class="wrap">판단 기준: 행사 시간에 비나 눈 예보, 강수확률 60% 이상, 바람 9m/s 이상이면 "대비 필요". 강수확률 30% 이상, 바람 6m/s 이상, 영하 5도 이하 또는 33도 이상이면 "주의". 기준은 시연용이며 안전 판단은 현장 책임자가 해 주세요. 단기예보는 약 3일 뒤까지 나옵니다.</div></footer>
+<footer class="band foot"><div class="wrap">교육 시연용이에요. 예보는 기상청 단기예보, 대기질은 에어코리아 실시간 측정값이에요. 체감온도는 기상청 기상자료개방포털에 공개된 산출식으로 계산했어요. 폭염 단계 조치는 고용노동부 폭염 대비 사업장 대응지침(체감온도 33.35.38℃)을 따랐어요. 실제 작업 중지 판단은 현장 측정값과 회사 안전 담당자 판단을 따르세요.</div></footer>
 
 <script src="assets/api.js?v=3"></script>
+
 <script>
 {
 
-// 장소 (시청.구청 근처 위경도)
-const PLACES = [["서울 중구",37.5636,126.9976],["서울 강남구",37.5172,127.0473],["서울 영등포구",37.5264,126.8962],["인천",37.4563,126.7052],["수원",37.2636,127.0286],["성남 분당",37.3826,127.1189],["고양",37.6584,126.832],["용인",37.2411,127.1776],["춘천",37.8813,127.7298],["강릉",37.7519,128.8761],["대전",36.3504,127.3845],["세종",36.48,127.289],["청주",36.6424,127.489],["천안",36.8151,127.1139],["전주",35.8242,127.148],["광주",35.1595,126.8526],["대구",35.8714,128.6014],["포항",36.019,129.3435],["부산",35.1796,129.0756],["울산",35.5384,129.3114],["창원",35.2281,128.6811],["제주",33.4996,126.5312],["서귀포",33.2541,126.56]];
-// 위경도 → 기상청 격자 (기상청 람베르트 투영 공식)
+const PLACES = [["서울 중구",37.5636,126.9976],["서울 강남구",37.5172,127.0473],["서울 영등포구",37.5264,126.8962],["인천",37.4563,126.7052],["수원",37.2636,127.0286],["성남 분당",37.3826,127.1189],["고양",37.6584,126.832],["용인",37.2411,127.1776],["춘천",37.8813,127.7298],["강릉",37.7519,128.8761],["대전",36.3504,127.3845],["세종",36.48,127.289],["청주",36.6424,127.489],["천안",36.8151,127.1139],["전주",35.8242,127.148],["광주",35.1595,126.8526],["대구",35.8714,128.6014],["포항",36.019,129.3435],["부산",35.1796,129.0756],["울산",35.5384,129.3114],["창원",35.2281,128.6811],["제주",33.4996,126.5312],["서귀포",33.2541,126.56]];;
+const SIDO_OF = n => /^서울/.test(n) ? "서울" : n === "인천" ? "인천" : /수원|성남|고양|용인/.test(n) ? "경기" : /춘천|강릉/.test(n) ? "강원" : n === "청주" ? "충북" : n === "천안" ? "충남" : n === "전주" ? "전북" : /제주|서귀포/.test(n) ? "제주" : /포항/.test(n) ? "경북" : /창원/.test(n) ? "경남" : n;
 function grid(lat, lon){
   const RE=6371.00877,GRID=5,SLAT1=30,SLAT2=60,OLON=126,OLAT=38,XO=43,YO=136,D=Math.PI/180;
   const re=RE/GRID,s1=SLAT1*D,s2=SLAT2*D,ol=OLON*D,oa=OLAT*D;
@@ -97,58 +112,109 @@ function grid(lat, lon){
   let th=lon*D-ol; if(th>Math.PI) th-=2*Math.PI; if(th<-Math.PI) th+=2*Math.PI; th*=sn;
   return {nx:Math.floor(ra*Math.sin(th)+XO+.5), ny:Math.floor(ro-ra*Math.cos(th)+YO+.5)};
 }
-let custom = null;
-$("#place").innerHTML = PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
-$("#place").value = store.get("wx_place", 0);
-const d0 = new Date(); const ymd = d => d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+
 const W = ["일","월","화","수","목","금","토"];
-$("#day").innerHTML = [0,1,2,3].map(i=>{const d=new Date(d0); d.setDate(d0.getDate()+i); return `<option value="${ymd(d)}">${d.getMonth()+1}월 ${d.getDate()}일 (${W[d.getDay()]})${i===0?" 오늘":i===1?" 내일":""}</option>`}).join("");
-const hrs = Array.from({length:24},(_,h)=>`<option value="${h}">${String(h).padStart(2,"0")}:00</option>`).join("");
-$("#from").innerHTML = hrs; $("#to").innerHTML = hrs; $("#from").value = 9; $("#to").value = 18;
-$("#here").onclick = () => {
-  if(!navigator.geolocation) return $("#msg").textContent = "이 브라우저는 위치를 지원하지 않아요";
-  $("#msg").textContent = "위치 확인 중...";
-  navigator.geolocation.getCurrentPosition(p => { custom = [p.coords.latitude, p.coords.longitude]; $("#msg").textContent = "내 위치로 예보를 볼게요"; load(); }, () => $("#msg").textContent = "위치 권한이 막혀 있어요. 장소 목록에서 골라 주세요", {timeout:10000});
-};
-$("#place").onchange = () => { custom = null; store.set("wx_place", $("#place").value); $("#msg").textContent = ""; };
-$("#go").onclick = () => load();
-["#day","#from","#to"].forEach(s => $(s).onchange = () => { if(LAST) draw(); });
-const SKY = {1:["☀️","맑음"],3:["⛅","구름 많음"],4:["☁️","흐림"]};
-const PTY = {1:["🌧️","비"],2:["🌨️","비.눈"],3:["❄️","눈"],4:["🌦️","소나기"],5:["🌧️","빗방울"],6:["🌨️","빗방울.눈날림"],7:["❄️","눈날림"]};
-const icon = x => +x.PTY ? PTY[+x.PTY] || ["🌧️","강수"] : SKY[+x.SKY] || ["🌤️",""];
-let LAST = null;
-async function load(){
-  const p = custom || PLACES[+$("#place").value].slice(1);
-  const g = grid(p[0], p[1]);
-  $("#out").innerHTML = `<div class="panel" style="text-align:center;color:var(--muted)">기상청 예보를 가져오는 중...</div>`;
-  try{ LAST = await callApi("weather", g); LAST.where = custom ? "내 위치" : PLACES[+$("#place").value][0]; draw(); }
-  catch(e){ $("#out").innerHTML = `<div class="panel" style="color:#b42318">${esc(e.message)}</div>`; }
+const hh = Array.from({length:24},(_,h)=>`<option value="${h}">${String(h).padStart(2,"0")}시</option>`).join("");
+$("#pl").innerHTML = PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join(""); $("#f1").innerHTML = $("#f2").innerHTML = hh; $("#f1").value = 9; $("#f2").value = 18;
+let R = store.get("wx_rules_v2", {pop:60, wind:9, cold:-10, dust:3});
+let S = store.get("wx_sites_v2", [{id:"s1", name:"본사 앞 광장 행사", pl:0, ty:"event", f:10, t:16}, {id:"s2", name:"인천 물류센터 하역장", pl:3, ty:"work", f:8, t:17}]);
+const saveS = () => store.set("wx_sites_v2", S);
+["pop","wind","cold"].forEach(k => { const el = $("#r" + k[0].toUpperCase() + k.slice(1)); el.value = R[k]; el.onchange = () => { R[k] = Number(el.value) || R[k]; store.set("wx_rules_v2", R); drawAll(); }; });
+$("#rDust").value = R.dust; $("#rDust").onchange = () => { R.dust = +$("#rDust").value; store.set("wx_rules_v2", R); drawAll(); };
+$("#add").onclick = () => { const n = $("#nm").value.trim() || PLACES[+$("#pl").value][0]; S.push({id:"s"+Date.now(), name:n, pl:+$("#pl").value, ty:$("#ty").value, f:+$("#f1").value, t:+$("#f2").value}); saveS(); $("#nm").value = ""; loadAll(); };
+// 기상청 체감온도 (data.kma.go.kr 체감온도 산출식)
+function feels(T, RH, Vms, month){
+  if(month >= 5 && month <= 9){
+    const Tw = T*Math.atan(0.151977*Math.sqrt(RH+8.313659)) + Math.atan(T+RH) - Math.atan(RH-1.67633) + 0.00391838*Math.pow(RH,1.5)*Math.atan(0.023101*RH) - 4.686035;
+    return -0.2442 + 0.55399*Tw + 0.45535*T - 0.0022*Tw*Tw + 0.00278*Tw*T + 3.0;
+  }
+  const V = Vms*3.6; if(T <= 10 && Vms >= 1.3) return 13.12 + 0.6215*T - 11.37*Math.pow(V,0.16) + 0.3965*Math.pow(V,0.16)*T;
+  return T;
 }
-function draw(){
-  const day = $("#day").value, f = +$("#from").value, t = +$("#to").value;
-  const byDay = {}; LAST.list.forEach(x => (byDay[x.date] ||= []).push(x));
-  const days = Object.keys(byDay).sort();
-  const sel = byDay[day] || [];
-  const inRange = x => { const h = +x.time.slice(0,2); return t >= f ? (h >= f && h <= t) : (h >= f || h <= t); };
-  const win = sel.filter(inRange);
-  const risk = x => +x.PTY > 0 || +x.POP >= 60 || +x.WSD >= 9;
-  const warn = x => +x.POP >= 30 || +x.WSD >= 6 || +x.TMP <= -5 || +x.TMP >= 33;
-  let v;
-  if(!win.length) v = ["warn","❔","예보가 아직 없는 시간이에요","단기예보는 약 3일 뒤까지만 나와요. 날짜나 시간을 바꿔 보세요."];
-  else if(win.some(risk)) { const r = win.filter(risk); v = ["bad","☔","실내로 옮기거나 우천 대비가 필요해요", `${r.map(x=>x.time.slice(0,2)+"시").join(", ")}에 ${[...new Set(r.map(x=>+x.PTY?icon(x)[1]:+x.POP>=60?"강수확률 "+x.POP+"%":"바람 "+x.WSD+"m/s"))].join(", ")} 예보가 있어요.`]; }
-  else if(win.some(warn)) { const r = win.filter(warn); v = ["warn","🌂","진행은 가능하지만 대비해 두세요", `${r.map(x=>x.time.slice(0,2)+"시").join(", ")}에 강수확률 30% 이상, 바람 6m/s 이상 또는 영하 5도 이하.33도 이상이 있어요.`]; }
-  else v = ["ok","☀️","야외 진행에 무리 없어요", `${f}시부터 ${t}시까지 강수확률 30% 미만, 바람 6m/s 미만이에요.`];
-  const tmn = d => { const L = byDay[d]; const a = L.map(x=>+x.TMP); return [Math.min(...a), Math.max(...a), Math.max(...L.map(x=>+x.POP||0))]; };
-  $("#out").innerHTML = `
-   <div class="verdict ${v[0]}"><div class="big">${v[1]}</div><div><h2>${v[2]}</h2><p>${v[3]}</p></div></div>
-   <div class="days">${days.slice(0,4).map(d=>{ const [lo,hi,pp] = tmn(d); const dt = new Date(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6)); return `<button class="day" type="button" data-d="${d}" aria-pressed="${d===day}"><b>${dt.getMonth()+1}월 ${dt.getDate()}일 (${W[dt.getDay()]})</b><div class="t"><span>${lo}°</span> / <em>${hi}°</em></div><small>최고 강수확률 ${pp}%</small></button>`; }).join("")}</div>
-   <section class="panel"><h2 style="margin:0 0 12px;font-size:18px">${esc(LAST.where)} . 시간별 예보 <span class="hint">(파란 칸이 행사 시간)</span></h2>
-    <div class="hours">${sel.map(x=>{ const [ic,nm] = icon(x); return `<div class="hr ${inRange(x)?"in":""} ${inRange(x)&&risk(x)?"risk":""}"><div>${x.time.slice(0,2)}시</div><div class="ic" title="${nm}">${ic}</div><div class="tp">${x.TMP}°</div><div class="pp">☔ ${x.POP}%</div><div class="ws">💨 ${x.WSD}m/s</div></div>`; }).join("") || '<div class="hint">이 날짜의 예보가 없어요</div>'}</div>
-    <div class="src">출처: 기상청 단기예보 (${LAST.base.base_date.slice(4,6)}월 ${LAST.base.base_date.slice(6)}일 ${LAST.base.base_time.slice(0,2)}시 발표) . 격자 ${LAST.nx}, ${LAST.ny}</div>
-   </section>`;
-  document.querySelectorAll(".day").forEach(b => b.onclick = () => { $("#day").value = b.dataset.d; draw(); });
+const heat = f => f >= 38 ? 3 : f >= 35 ? 2 : f >= 33 ? 1 : 0;
+const pmG = (v, k) => { v = Number(v); if(!(v >= 0)) return 0; const c = k === "pm25" ? [15,35,75] : [30,80,150]; return v <= c[0] ? 1 : v <= c[1] ? 2 : v <= c[2] ? 3 : 4; };
+const GN = ["-","좋음","보통","나쁨","매우 나쁨"];
+const SKY = {1:"☀️",3:"⛅",4:"☁️"}, PTY = {1:"🌧️",2:"🌨️",3:"❄️",4:"🌦️",5:"🌧️",6:"🌨️",7:"❄️"};
+const WX = {}, AIR = {}, DAY = {};
+async function loadAll(){
+  $("#sites").innerHTML = S.map(s => `<article class="site" data-id="${s.id}"><p class="note" style="padding:20px">기상청 예보를 가져오는 중...</p></article>`).join("") || '<div class="panel note">위에서 현장이나 행사장을 추가하세요</div>';
+  const pls = [...new Set(S.map(s => s.pl))], sidos = [...new Set(S.map(s => SIDO_OF(PLACES[s.pl][0])))];
+  await Promise.all([
+    ...pls.map(async i => { if(WX[i]) return; try{ const p = PLACES[i]; WX[i] = await callApi("weather", grid(p[1], p[2])); }catch(e){ WX[i] = {err:e.message}; } }),
+    ...sidos.map(async sd => { if(AIR[sd]) return; try{ AIR[sd] = await callApi("air-quality", {sido:sd}); }catch(e){ AIR[sd] = {err:e.message}; } })
+  ]);
+  drawAll();
 }
-load();
+function judge(s, day){
+  const w = WX[s.pl]; const list = (w.list || []).filter(x => x.date === day);
+  const inR = x => { const h = +x.time.slice(0,2); return s.t >= s.f ? h >= s.f && h <= s.t : h >= s.f || h <= s.t; };
+  const m = +day.slice(4,6);
+  const hrs = list.map(x => { const T = +x.TMP, RH = +x.REH, V = +x.WSD, fl = feels(T, RH, V, m); return {...x, T, RH, V, fl:Math.round(fl*10)/10, st:heat(fl), rain:+x.PTY > 0 || +x.POP >= R.pop, wind:V >= R.wind, inr:inR(x)}; });
+  const win = hrs.filter(h => h.inr);
+  const acts = [], why = []; let lv = 0;
+  const mx = win.length ? Math.max(...win.map(h => h.fl)) : null, st = win.length ? Math.max(...win.map(h => h.st)) : 0;
+  if(st >= 1){ lv = Math.max(lv, st >= 2 ? 2 : 1); const at = win.filter(h => h.st >= 1).map(h => +h.time.slice(0,2));
+    why.push(`체감온도 최고 ${mx}℃`);
+    acts.push(`<b>2시간마다 20분 이상 쉬기</b>와 시원한 물.그늘(휴게 공간) 준비 (체감 33℃ 이상, 고용노동부)`);
+    if(st === 1) acts.push(`<b>작업 시간대 조정 또는 옥외작업 단축</b> 검토 (${at[0]}~${at[at.length-1]+1}시 체감 33℃ 이상)`);
+    if(st === 2) acts.push(`<b>14~17시 옥외작업 중지</b> 권고 (체감 35℃ 이상)`);
+    if(st === 3) acts.push(`<b>긴급조치 작업 외 옥외작업 중지</b> 권고 (체감 38℃ 이상)`); }
+  const cold = win.filter(h => h.fl <= R.cold);
+  if(cold.length){ lv = Math.max(lv, 1); why.push(`체감온도 ${Math.min(...cold.map(h => h.fl))}℃`); acts.push(`<b>방한 대책</b>: 따뜻한 쉼터와 방한복, 핫팩 (회사 기준 체감 ${R.cold}℃ 이하)`); }
+  const rn = win.filter(h => h.rain), wd = win.filter(h => h.wind);
+  if(rn.length){ lv = Math.max(lv, s.ty === "event" ? 2 : 1); why.push(`${rn.map(h => +h.time.slice(0,2)+"시").join(".")} 비 또는 강수확률 ${R.pop}% 이상`); acts.push(s.ty === "event" ? "<b>실내 장소나 천막으로 옮길 준비</b>, 참석자에게 우산 안내" : "<b>미끄럼.감전 주의</b>, 전기 작업과 고소 작업 일정 다시 보기"); }
+  if(wd.length){ lv = Math.max(lv, 2); why.push(`바람 최대 ${Math.max(...wd.map(h => h.V))}m/s`); acts.push(`<b>천막.현수막.가설물 고정 확인</b>, 넘어질 것 치우기 (회사 기준 ${R.wind}m/s 이상)`); }
+  return {hrs, win, lv, why, acts};
+}
+function drawAll(){
+  if(!S.length){ $("#sites").innerHTML = '<div class="panel note">위에서 현장이나 행사장을 추가하세요</div>'; return; }
+  $("#sites").innerHTML = S.map(s => card(s)).join("");
+  $("#sites").querySelectorAll(".site").forEach(el => {
+    const s = S.find(x => x.id === el.dataset.id);
+    el.querySelectorAll("[data-day]").forEach(b => b.onclick = () => { DAY[s.id] = b.dataset.day; drawAll(); });
+    el.querySelector("[data-rm]").onclick = () => { if(confirm(`"${s.name}"을 목록에서 뺄까요?`)){ S = S.filter(x => x.id !== s.id); saveS(); drawAll(); } };
+    const st = el.querySelector("[data-st]"); if(st) st.onchange = () => { s.station = st.value; saveS(); drawAll(); };
+    const cp = el.querySelector("[data-cp]"); if(cp) cp.onclick = async () => { try{ await navigator.clipboard.writeText(noticeText(s)); cp.textContent = "복사했어요"; }catch(e){ prompt("복사하세요", noticeText(s)); } };
+    const hs = el.querySelector(".hours"), fi = hs && hs.querySelector(".hr.in"); if(fi) hs.scrollLeft = fi.offsetLeft - hs.offsetLeft - 20;
+    const nt = el.querySelector("[data-nt]"); if(nt) nt.onclick = () => { const team = prompt("공지 읽음 확인판의 팀 코드 (주소의 ?team= 뒤 글자)", store.get("nt_last_team","demo")); if(!team) return; store.set("nt_last_team", team.trim());
+      const d = DAY[s.id]; store.set("nt_handoff", {title:`[${d.slice(4,6)}/${d.slice(6)}] ${s.name} 날씨 대응 안내`, body:noticeText(s)}); window.open("notice.html?from=weather&team=" + encodeURIComponent(team.trim()), "_blank"); };
+  });
+}
+function airOf(s){
+  const a = AIR[SIDO_OF(PLACES[s.pl][0])]; if(!a || a.err || !a.items?.length) return null;
+  const its = a.items.filter(o => o.station);
+  const pick = s.station ? its.find(o => o.station === s.station) : null;
+  const num = k => { const v = its.map(o => Number(o[k])).filter(v => v >= 0); return v.length ? Math.round(v.reduce((x,y) => x+y, 0) / v.length) : null; };
+  return {its, pick, pm10: pick ? Number(pick.pm10) : num("pm10"), pm25: pick ? Number(pick.pm25) : num("pm25"), time: (pick || its[0]).time, name: pick ? pick.station : SIDO_OF(PLACES[s.pl][0]) + " 평균"};
+}
+function card(s){
+  const w = WX[s.pl];
+  if(!w) return `<article class="site" data-id="${s.id}"><p class="note" style="padding:20px">불러오는 중...</p></article>`;
+  const head = `<div class="site-h"><div><h2>${esc(s.name)}<span class="typ">${s.ty === "event" ? "야외 행사" : "옥외 작업"}</span></h2><div class="sub">${esc(PLACES[s.pl][0])} . ${String(s.f).padStart(2,"0")}시~${String(s.t).padStart(2,"0")}시</div></div>`;
+  if(w.err) return `<article class="site" data-id="${s.id}">${head}<button class="btn" data-rm type="button">빼기</button></div><p class="msg err" style="margin:16px 20px">${esc(w.err)}</p></article>`;
+  const days = [...new Set(w.list.map(x => x.date))].slice(0,3);
+  if(!DAY[s.id] || !days.includes(DAY[s.id])) DAY[s.id] = days[0];
+  const jd = Object.fromEntries(days.map(d => [d, judge(s, d)])), J = jd[DAY[s.id]];
+  const EM = ["✅","⚠️","⛔"], TX = ["평소대로 진행해도 돼요","대비하고 진행하세요","일정이나 장소를 바꾸는 게 좋아요"], CL = ["ok","warn","bad"];
+  const a = airOf(s), dustAct = a && Math.max(pmG(a.pm10,"pm10"), pmG(a.pm25,"pm25")) >= R.dust;
+  const acts = J.acts.concat(dustAct ? [`<b>마스크(KF94 등) 지급</b>, 무리한 작업 줄이기 (지금 미세먼지 ${GN[Math.max(pmG(a.pm10,"pm10"), pmG(a.pm25,"pm25"))]})`] : []);
+  const lv = J.win.length ? Math.max(J.lv, dustAct ? 1 : 0) : -1;
+  return `<article class="site" data-id="${s.id}">${head}<div class="dtabs">${days.map(d => { const dt = new Date(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6)), l = jd[d].win.length ? jd[d].lv : -1; return `<button class="dtab" type="button" data-day="${d}" aria-pressed="${d === DAY[s.id]}">${dt.getMonth()+1}.${dt.getDate()} ${W[dt.getDay()]}<i>${l < 0 ? "" : EM[l]}</i></button>`; }).join("")}</div></div>
+    ${lv < 0 ? `<p class="note" style="padding:18px 20px">이 시간대 예보가 아직 없거나 이미 지났어요.</p>` : `<div class="vd ${CL[lv]}"><div class="em">${EM[lv]}</div><div><h3>${TX[lv]}</h3><p class="note">${esc(J.why.join(" . ") || "비.바람.더위.추위 모두 기준 아래예요")}</p></div></div>
+    ${acts.length ? `<ol class="acts2">${acts.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}`}
+    <div class="hours">${J.hrs.map(h => `<div class="hr ${h.inr ? "in" : ""} ${h.inr && h.st ? "s" + h.st : h.inr && (h.rain || h.wind) ? "rain" : ""}"><div>${h.time.slice(0,2)}시</div><div class="ic">${+h.PTY ? PTY[+h.PTY] || "🌧️" : SKY[+h.SKY] || "🌤️"}</div><div class="tp">${h.T}°</div><div class="fl">체감 ${Math.round(h.fl)}°</div><div class="fl">☂${h.POP}% . ${h.V}m/s</div></div>`).join("")}</div>
+    ${a ? `<div class="air">지금 대기질 (${esc(a.name)}, ${esc(a.time || "")} 측정): 미세먼지 <span class="g g${pmG(a.pm10,"pm10")}">${GN[pmG(a.pm10,"pm10")]} ${a.pm10 ?? "-"}</span> 초미세먼지 <span class="g g${pmG(a.pm25,"pm25")}">${GN[pmG(a.pm25,"pm25")]} ${a.pm25 ?? "-"}</span>
+      <select class="in" data-st style="min-height:32px;font-size:13px;max-width:200px"><option value="">${esc(SIDO_OF(PLACES[s.pl][0]))} 평균</option>${a.its.map(o => `<option ${o.station === s.station ? "selected" : ""}>${esc(o.station)}</option>`).join("")}</select></div>` : ""}
+    <div class="site-f"><button class="btn main" data-nt type="button">공지 읽음판에 올리기</button><button class="btn" data-cp type="button">안내 문장 복사</button><button class="btn" data-rm type="button" style="margin-left:auto">목록에서 빼기</button></div>
+    <p class="note" style="padding:0 20px 12px">기상청 단기예보 ${w.base.base_date.slice(4,6)}/${w.base.base_date.slice(6)} ${w.base.base_time.slice(0,2)}시 발표 . 체감온도는 기상청 산출식으로 계산</p></article>`;
+}
+function noticeText(s){
+  const d = DAY[s.id], J = judge(s, d), a = airOf(s), dt = new Date(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6));
+  const dust = a && Math.max(pmG(a.pm10,"pm10"), pmG(a.pm25,"pm25")) >= R.dust;
+  const lines = [...J.acts.map(x => x.replace(/<[^>]+>/g,"")), ...(dust ? ["마스크 지급, 무리한 작업 줄이기 (미세먼지 " + GN[Math.max(pmG(a.pm10,"pm10"), pmG(a.pm25,"pm25"))] + ")"] : [])];
+  return `[${dt.getMonth()+1}월 ${dt.getDate()}일(${W[dt.getDay()]}) ${s.name} 날씨 대응]\n시간: ${s.f}시~${s.t}시\n${J.why.length ? "이유: " + J.why.join(", ") + "\n" : ""}${lines.length ? lines.map((x,i) => `${i+1}. ${x}`).join("\n") : "특별한 대응 없이 평소대로 진행합니다."}\n(기상청 단기예보 기준. 예보가 바뀌면 다시 안내합니다)`;
+}
+loadAll();
 
 }
 </script>

@@ -78,11 +78,14 @@ body[data-font=wanted]{--display:"Wanted Sans Variable",var(--body)}
    <div><h3>AI 채팅에 물어보면</h3><ul><li>누가 읽었는지 기록을 남길 곳이 없음</li><li>팀원이 같은 화면을 볼 수 없음</li><li>단톡방 "1" 숫자로는 누가 안 읽었는지 모름</li></ul></div>
    <div><h3>이 도구를 쓰면</h3><ul><li>읽음 기록이 서버에 남아 모두가 같은 화면</li><li>안 읽은 사람 이름과 마감일이 바로 보임</li><li>독촉 문장과 링크를 한 번에 복사</li></ul></div>
   </div>
+  <!--alt--><h2 class="alt-h">단톡방 공지와 읽음 숫자와 무엇이 다른가</h2>
+  <div class="cmp alt"><div><h3>단톡방 공지와 읽음 숫자로 하면</h3><ul><li>숫자만 줄고 누가 안 읽었는지 모름</li><li>공지가 대화에 금방 묻힘</li><li>확인했다는 기록이 남지 않음</li></ul></div><div><h3>이 도구를 쓰면</h3><ul><li>이름별로 읽음 확인</li><li>안 읽은 사람에게 보낼 문장을 바로 복사</li><li>공지마다 기록이 남음</li></ul></div></div><!--/alt-->
  </div>
 </section>
 <footer class="band foot"><div class="wrap">교육 시연용입니다. 주소 뒤에 ?team=우리팀 처럼 팀 코드를 붙이면 팀마다 따로 쓸 수 있습니다. 팀 코드를 아는 사람은 누구나 볼 수 있으니 민감한 내용은 올리지 마세요. 15초마다 새로 불러옵니다.</div></footer>
 
 <script src="assets/api.js?v=3"></script>
+
 <script>
 {
 
@@ -148,6 +151,7 @@ $("#post").onclick = async () => {
   }catch(e){ toast(e.message); }
   $("#post").disabled = false;
 };
+if(qs.get("from") === "weather"){ const h = store.get("nt_handoff", null); if(h){ store.set("nt_handoff", null); $("#form").classList.add("on"); $("#ti").value = h.title || ""; $("#bd").value = h.body || ""; $("#mb").value = store.get("nt_members_"+team, ""); toast("야외 작업.행사 판단판에서 가져온 안내예요. 확인할 사람과 비밀번호를 넣고 올리세요."); } }
 load(); setInterval(load, 15000);
 
 }

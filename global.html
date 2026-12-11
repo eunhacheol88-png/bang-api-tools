@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>해외 출장 날씨.시차</title>
+<title>해외 출장 브리핑</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
 <link rel="stylesheet" href="assets/app.css?v=5">
@@ -24,6 +24,10 @@
 .dy .e{font-size:26px;margin:4px 0}.dy b{font-size:15px}.dy .r{color:#0066cc;font-size:12px}
 .pack{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.pack span{font-size:13.5px;padding:6px 12px;border-radius:999px;background:var(--none-soft)}
 .call{margin-top:12px;font-size:14px;color:var(--ink2)}
+.brief{display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.bf{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}.bf>b{min-width:6em}
+.hol{font-size:13px;padding:4px 10px;border-radius:999px;background:#fff3df;color:#8a4b00}.hol.kr{background:var(--blue-soft);color:var(--blue)}
+.conv{display:inline-flex;gap:6px;align-items:center}.conv .in{width:120px;min-height:34px}
 .x{border:0;background:none;color:var(--muted);font-size:20px;line-height:1}
 @media(max-width:760px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
@@ -31,14 +35,14 @@
 <link rel="stylesheet" href="assets/themes.css?v=2">
 </head>
 <body data-font="coinbase" style="--accent:var(--blue)" data-theme="coinbase">
-<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">해외 출장 날씨.시차</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">해외 출장 브리핑</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
 
 <section class="band">
  <div class="wrap hero2">
   <div>
-   <span class="eyebrow rise">Open-Meteo 무료 예보 . 키 없음</span>
-   <h1 class="rise d1">해외 출장 날씨.시차</h1>
-   <p class="lead rise d2">출장 도시와 날짜를 넣으면 그 기간 날씨, 지금 현지 시각과 시차, 전화하기 좋은 시간, 챙길 옷과 물건을 한 장에 보여 줘요. 최근 본 도시 4곳을 기억해요.</p>
+   <span class="eyebrow rise">날씨 + 시차 + 현지 공휴일 + 환율 한 장</span>
+   <h1 class="rise d1">해외 출장 브리핑</h1>
+   <p class="lead rise d2">출장 도시와 날짜를 넣으면 그 기간 날씨, 현지 시각과 통화하기 좋은 시간, 현지와 한국 공휴일, 오늘 고시 환율과 환산, 챙길 것을 한 장에 모아요. 버튼 하나로 출장비 정산기에 넘어가요.</p>
   </div>
  </div>
 </section>
@@ -62,9 +66,11 @@
    <div><h3>AI 채팅에 물어보면</h3><ul><li>학습한 옛 기후로 짐작해 답함</li><li>현지 시각은 계산이 틀리기 쉬움</li><li>도시마다 따로 물어봐야 함</li></ul></div>
    <div><h3>이 도구를 쓰면</h3><ul><li>오늘 나온 14일 예보를 그대로</li><li>현지 시각.시차.통화 가능 시간을 바로</li><li>여러 도시를 나란히 보고 기억</li></ul></div>
   </div>
+  <!--alt--><h2 class="alt-h">날씨 앱 + 세계시계 + 환율 앱과 무엇이 다른가</h2>
+  <div class="cmp alt"><div><h3>날씨 앱 + 세계시계 + 환율 앱으로 하면</h3><ul><li>앱 서너 개를 오가며 봐야 함</li><li>현지 공휴일은 따로 찾아야 함</li><li>출장비 정산에 다시 입력</li></ul></div><div><h3>이 도구를 쓰면</h3><ul><li>날씨.시차.공휴일.환율이 한 장에</li><li>통화하기 좋은 시간까지 계산</li><li>버튼 하나로 출장비 정산기에</li></ul></div></div><!--/alt-->
  </div>
 </section>
-<footer class="band foot"><div class="wrap">교육 시연용이에요. 날씨는 Open-Meteo(open-meteo.com)의 무료 예보를 써요. 상업적으로 많이 쓰려면 Open-Meteo 이용 조건을 확인하세요.</div></footer>
+<footer class="band foot"><div class="wrap">교육 시연용이에요. 날씨는 Open-Meteo, 공휴일은 Nager.Date, 환율은 한국수출입은행 매매기준율이에요. 일부 나라는 공휴일 자료가 빠져 있을 수 있어요. 상업적으로 많이 쓰려면 각 API 이용 조건을 확인하세요.</div></footer>
 
 <script src="assets/api.js?v=3"></script>
 
@@ -94,7 +100,7 @@ async function find(){
 }
 function addCity(c){
   const k = c.latitude.toFixed(2) + "," + c.longitude.toFixed(2);
-  cities = [{k, name:c.name, country:c.country || "", admin:c.admin1 || "", lat:c.latitude, lon:c.longitude, tz:c.timezone}, ...cities.filter(x => x.k !== k)].slice(0,4);
+  cities = [{k, name:c.name, cc:c.country_code || "", country:c.country || "", admin:c.admin1 || "", lat:c.latitude, lon:c.longitude, tz:c.timezone}, ...cities.filter(x => x.k !== k)].slice(0,4);
   store.set(SK, cities); drawAll();
 }
 const offsetH = tz => { const now = new Date(); const f = z => { const p = new Intl.DateTimeFormat("en-US",{timeZone:z,hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(now).reduce((a,x) => (a[x.type]=x.value, a), {}); return Date.UTC(+p.year, p.month-1, +p.day, +p.hour % 24, +p.minute); }; return Math.round((f(tz) - f("Asia/Seoul")) / 36e5 * 2) / 2; };
@@ -114,6 +120,11 @@ function pack(ds){
   if(uv >= 6) p.push("🧴 선크림.선글라스"); if(wind >= 30) p.push("🌬 바람막이");
   return p;
 }
+const CUR = {US:"USD",JP:"JPY(100)",CN:"CNH",HK:"HKD",TW:"TWD",SG:"SGD",TH:"THB",VN:"VND",ID:"IDR(100)",MY:"MYR",PH:"PHP",IN:"INR",AE:"AED",SA:"SAR",GB:"GBP",DE:"EUR",FR:"EUR",IT:"EUR",ES:"EUR",NL:"EUR",AT:"EUR",BE:"EUR",FI:"EUR",IE:"EUR",PT:"EUR",GR:"EUR",CH:"CHF",SE:"SEK",DK:"DKK",NO:"NOK",AU:"AUD",NZ:"NZD",CA:"CAD",MX:"MXN",BR:"BRL",RU:"RUB",TR:"TRY",KW:"KWD",BH:"BHD",QA:"QAR"};
+let FX = null; const HOL = {};
+async function fxToday(){ if(FX !== null) return FX; try{ const t = new Date().toISOString().slice(0,10); const d = await callApi("fx-rate", {dates:[t]}); FX = Object.values(d.data)[0] || {}; }catch(e){ FX = {}; } return FX; }
+async function hols(cc, y){ const k = cc + y; if(!(k in HOL)){ try{ const r = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${y}/${cc}`); const t = r.ok ? await r.text() : ""; HOL[k] = t ? JSON.parse(t) : []; }catch(e){ HOL[k] = []; } } return HOL[k]; }
+async function tripHols(cc, d1, d2){ if(!cc || !d1 || !d2) return null; const ys = [...new Set([d1.slice(0,4), d2.slice(0,4)])]; let a = []; for(const y of ys) a = a.concat(await hols(cc, y)); return {list:a.filter(h => h.date >= d1 && h.date <= d2), n:(await hols(cc, d1.slice(0,4))).length}; }
 async function drawAll(){
   if(!cities.length){ $("#list").innerHTML = '<div class="panel note" style="text-align:center;padding:40px 0">도시를 찾으면 7일 날씨와 현지 시각, 챙길 것이 나와요 (최근 4곳 기억)</div>'; return; }
   $("#list").innerHTML = cities.map(c => `<article class="city" data-k="${c.k}"><p class="note">불러오는 중...</p></article>`).join("");
@@ -132,6 +143,15 @@ async function drawAll(){
         <div class="days">${show.map(x => { const w = WMO[x.code] || ["❔","-"], dt = new Date(x.t + "T00:00"); return `<div class="dy ${trip.some(y => y.t === x.t) ? "in" : ""}"><div class="note">${dt.getMonth()+1}.${dt.getDate()} (${"일월화수목금토"[dt.getDay()]})</div><div class="e" title="${w[1]}">${w[0]}</div><b>${Math.round(x.tmax)}°</b> <span class="note">${Math.round(x.tmin)}°</span><div class="r">${x.pop != null ? "☂ " + x.pop + "%" : ""}</div></div>`; }).join("")}</div>
         ${trip.length ? `<div class="pack">${pack(trip).map(p => `<span>${p}</span>`).join("") || "<span>특별히 챙길 것 없어요</span>"}</div>` : `<p class="note" style="margin-top:10px">출장 날짜가 예보 범위(14일) 밖이에요. 가까워지면 다시 보세요.</p>`}
         <p class="call">📞 ${callWindow(off)}</p>`;
+      const fx = await fxToday(), code = CUR[c.cc], unit = code ? (code.match(/\((\d+)\)/) || [0,1])[1] : 1, rate = code ? fx.rates?.[code] : null;
+      const th = await tripHols(c.cc, d1, d2), kh = await tripHols("KR", d1, d2);
+      const extra = document.createElement("div"); extra.className = "brief";
+      extra.innerHTML = `<div class="bf"><b>그 기간 공휴일</b>${th ? (th.list.length ? th.list.map(h => `<span class="hol">${esc(h.date.slice(5).replace("-","."))} ${esc(h.localName)}</span>`).join("") : `<span class="note">현지 공휴일 없음</span>`) + (th.n < 9 ? `<span class="note">⚠ 이 나라 자료에는 음력 명절 등이 빠져 있을 수 있어요</span>` : "") : `<span class="note">자료 없음</span>`}${kh && kh.list.length ? kh.list.map(h => `<span class="hol kr">🇰🇷 ${esc(h.date.slice(5).replace("-","."))} ${esc(h.localName)}</span>`).join("") : ""}</div>
+        <div class="bf"><b>환율</b>${rate ? `<span>${unit} ${code.replace(/\(\d+\)/,"")} = ${rate.toLocaleString()}원 <span class="note">(수출입은행 ${esc(String(fx.used || "").replace(/^(\d{4})(\d{2})(\d{2})$/,"$2.$3"))} 매매기준율)</span></span><span class="conv"><input class="in" inputmode="decimal" placeholder="현지 금액" data-cv> → <b data-cvo>0원</b></span>` : `<span class="note">${code ? "오늘 고시 환율이 없어요" : "통화 정보 없음"}</span>`}</div>
+        <div class="bf"><button class="btn main" type="button" data-trip>출장비 정산기에 이 출장 넣기</button><span class="note">출발.도착 날짜와 도시가 정산표에 한 줄로 들어가요</span></div>`;
+      el.querySelector(".call").after(extra);
+      const cv = extra.querySelector("[data-cv]"); if(cv) cv.oninput = () => { const v = Number(cv.value.replace(/[^\d.]/g,"")) || 0; extra.querySelector("[data-cvo]").textContent = Math.round(v * rate / unit).toLocaleString() + "원"; };
+      extra.querySelector("[data-trip]").onclick = () => { const rows = store.get("trip_rows", []).filter(r => r.from || r.place); rows.push({from:d1, to:d2, place:`${c.name} (${c.country})`, tr:0, km:0, stay:0, nights:"", meals:0, mealAmt:0, etc:0}); store.set("trip_rows", rows); window.open("trip.html", "_blank"); };
       el.querySelector("[data-rm]").onclick = () => { cities = cities.filter(x => x.k !== c.k); store.set(SK, cities); drawAll(); };
     }catch(e){ el.innerHTML = `<p class="msg err">${esc(c.name)} 날씨를 가져오지 못했어요.</p>`; }
   }));
