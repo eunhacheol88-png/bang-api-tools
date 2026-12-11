@@ -59,7 +59,7 @@
   </div>
  </div>
 </section>
-<footer class="band foot"><div class="wrap">교육 시연용이에요. 공휴일은 Nager.Date(date.nager.at)의 공개 자료예요. 지역 공휴일이나 회사 휴무는 다를 수 있으니 중요한 일정은 거래처에 한 번 더 확인하세요.</div></footer>
+<footer class="band foot"><div class="wrap">교육 시연용이에요. 공휴일은 Nager.Date(date.nager.at)의 공개 자료예요. 나라에 따라 음력 명절 등 일부 공휴일이 빠져 있거나(베트남 등) 자료가 없는 나라(태국.인도 등)가 있어요. 지역 공휴일이나 회사 휴무도 다를 수 있으니 중요한 일정은 거래처에 한 번 더 확인하세요.</div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="assets/api.js?v=3"></script>
 
@@ -73,8 +73,9 @@ const flag = cc => cc.toUpperCase().replace(/./g, c => String.fromCodePoint(1273
 const SK = "worldhol_cc_v1";
 let sel = store.get(SK, ["US","CN","JP","VN","DE"]), range = 60, rows = [];
 const cache = {};
-async function hol(cc, y){ const k = cc + y; if(!cache[k]){ const r = await fetch(API + `PublicHolidays/${y}/${cc}`); cache[k] = r.ok ? await r.json() : []; } return cache[k]; }
-function chips(){ $("#pick").innerHTML = sel.map(cc => `<button class="chip" type="button" aria-pressed="true" data-cc="${cc}">${flag(cc)} ${esc(ko(cc))} ×</button>`).join("") || '<span class="note">아래에서 나라를 더하세요</span>';
+async function hol(cc, y){ const k = cc + y; if(!cache[k]){ const r = await fetch(API + `PublicHolidays/${y}/${cc}`); const t = r.ok ? await r.text() : ""; cache[k] = t ? JSON.parse(t) : []; } return cache[k]; }
+const cnt = {};
+function chips(){ $("#pick").innerHTML = sel.map(cc => `<button class="chip" type="button" aria-pressed="true" data-cc="${cc}" title="${cnt[cc] === 0 ? "이 나라는 공휴일 자료가 없어요" : cnt[cc] < 9 ? "음력 명절 등 일부 공휴일이 빠져 있을 수 있어요" : ""}">${flag(cc)} ${esc(ko(cc))}${cnt[cc] === 0 ? " (자료 없음)" : cnt[cc] != null && cnt[cc] < 9 ? " ⚠" : ""} ×</button>`).join("") || '<span class="note">아래에서 나라를 더하세요</span>';
   $("#pick").querySelectorAll("button").forEach(b => b.onclick = () => { sel = sel.filter(x => x !== b.dataset.cc); store.set(SK, sel); chips(); load(); }); }
 (async () => {
   try{ const r = await fetch(API + "AvailableCountries"); const L = await r.json();
@@ -92,6 +93,9 @@ async function load(){
   $("#tl").innerHTML = '<p class="note"><span class="busy"></span>불러오는 중</p>';
   try{
     const all = [];
+    for(const cc of ccs){ cnt[cc] = (await hol(cc, t.getFullYear())).length; }
+    chips(); const miss = sel.filter(cc => cnt[cc] === 0), part = sel.filter(cc => cnt[cc] > 0 && cnt[cc] < 9);
+    $("#msg").className = "msg"; $("#msg").innerHTML = (miss.length ? `<b>${miss.map(ko).join(", ")}</b>는 이 자료에 공휴일이 없어요. ` : "") + (part.length ? `⚠ <b>${part.map(ko).join(", ")}</b>는 음력 명절 같은 공휴일이 빠져 있을 수 있어요(예: 베트남 설 연휴). 중요한 일정은 거래처에 꼭 확인하세요.` : "");
     for(const cc of ccs) for(const y of years) for(const h of await hol(cc, y)) if(h.date >= s && h.date <= e && (!h.types || h.types.includes("Public") || h.types.includes("Bank"))) all.push({...h, cc});
     const by = {}; all.forEach(h => (by[h.date] ??= []).push(h));
     rows = Object.keys(by).sort().map(d => ({d, list:by[d]}));
