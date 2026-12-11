@@ -95,7 +95,7 @@ async function load(){
     const all = [];
     for(const cc of ccs){ cnt[cc] = (await hol(cc, t.getFullYear())).length; }
     chips(); const miss = sel.filter(cc => cnt[cc] === 0), part = sel.filter(cc => cnt[cc] > 0 && cnt[cc] < 9);
-    $("#msg").className = "msg"; $("#msg").innerHTML = (miss.length ? `<b>${miss.map(ko).join(", ")}</b>는 이 자료에 공휴일이 없어요. ` : "") + (part.length ? `⚠ <b>${part.map(ko).join(", ")}</b>는 음력 명절 같은 공휴일이 빠져 있을 수 있어요(예: 베트남 설 연휴). 중요한 일정은 거래처에 꼭 확인하세요.` : "");
+    $("#msg").className = "msg"; $("#msg").innerHTML = (miss.length ? `<b>${miss.map(ko).join(", ")}</b>: 공휴일 자료가 없어요. ` : "") + (part.length ? `⚠ <b>${part.map(ko).join(", ")}</b>: 음력 명절 같은 공휴일이 빠져 있을 수 있어요(예: 베트남 설 연휴). 중요한 일정은 거래처에 꼭 확인하세요.` : "");
     for(const cc of ccs) for(const y of years) for(const h of await hol(cc, y)) if(h.date >= s && h.date <= e && (!h.types || h.types.includes("Public") || h.types.includes("Bank"))) all.push({...h, cc});
     const by = {}; all.forEach(h => (by[h.date] ??= []).push(h));
     rows = Object.keys(by).sort().map(d => ({d, list:by[d]}));
