@@ -78,7 +78,7 @@ body{--display:'Paperlogy',var(--body)}
   <p class="lead rise d2">거래처 폐업 확인, 그날 환율로 정산, 연차와 실수령액 계산, 회의실 예약처럼 매주 반복하는 일을 공공데이터와 정해진 규칙으로 처리하는 작은 웹 도구로 바꿉니다. 코딩을 몰라도 AI에게 말로 부탁해서 만듭니다.</p>
   <div class="ctas rise d3"><a class="btn main" href="index.html">완성된 도구 직접 써 보기 →</a><a class="btn" href="#curri">커리큘럼 보기</a></div>
   <div class="facts rise d3">
-   <div><b>15개</b><span>바로 써 볼 수 있는 시연 도구</span></div>
+   <div><b>16개</b><span>바로 써 볼 수 있는 시연 도구</span></div>
    <div><b>8곳</b><span>연결한 공공기관.서비스 API</span></div>
    <div><b>4시간</b><span>기본 과정 (2시간 특강도 가능)</span></div>
    <div><b>0원</b><span>무료 플랜만으로 운영</span></div>
@@ -179,7 +179,7 @@ body{--display:'Paperlogy',var(--body)}
 <script>
 const T=[["biz.html","거래처 휴폐업 일괄조회","국세청","API","영업.재무"],["dart.html","거래처 공시.재무 조회","금융위원회","API","영업.재무"],["bid.html","나라장터 입찰공고 알리미","조달청","API","영업.재무"],["fx.html","해외 결제 원화 환산","수출입은행","API","영업.재무"],["quote.html","견적서 자동 작성","계산 규칙","규칙","영업.재무"],
 ["leave.html","연차 계산기","근로기준법","규칙","인사.총무"],["pay.html","실수령액 계산기","2026 요율","규칙","인사.총무"],["trip.html","출장비 정산 계산기","여비 규정","규칙","인사.총무"],["booking.html","회의실.비품 예약판","팀 공유","공유","인사.총무"],["https://claude.ai/artifact/97f7caEffD2fCVWLokpTEy","회의 할 일 추적판","팀 공유","공유","인사.총무"],
-["mask.html","개인정보 가림 도구","내 컴퓨터 안에서만","보안","공통 업무"],["addr.html","주소록 일괄 정리","행정안전부","API","공통 업무"],["bizday.html","영업일 계산기","관공서 공휴일","규칙","공통 업무"],["news.html","키워드 뉴스.트렌드","네이버","API","공통 업무"],["air.html","현장 대기질 알림","에어코리아","API","공통 업무"]];
+["notice.html","공지 읽음 확인판","팀 공유","공유","공통 업무"],["mask.html","개인정보 가림 도구","내 컴퓨터 안에서만","보안","공통 업무"],["addr.html","주소록 일괄 정리","행정안전부","API","공통 업무"],["bizday.html","영업일 계산기","관공서 공휴일","규칙","공통 업무"],["news.html","키워드 뉴스.트렌드","네이버","API","공통 업무"],["air.html","현장 대기질 알림","에어코리아","API","공통 업무"]];
 const G=[["영업.재무","var(--blue)"],["인사.총무","var(--teal)"],["공통 업무","var(--orange)"]];
 document.getElementById("tools").innerHTML=G.map(([g,c])=>`<div><h3><i style="background:${c}"></i>${g}</h3>${T.filter(t=>t[4]===g).map(t=>`<a class="tl" href="${t[0]}" ${t[0].startsWith("http")?'target="_blank" rel="noopener"':''}><span class="k k-${t[3]}">${t[3]}</span><div><b>${t[1]}</b><span>${t[2]}</span></div></a>`).join("")}</div>`).join("");
 </script>

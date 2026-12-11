@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공지 읽음 확인판</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css">
+<link rel="stylesheet" href="assets/app.css?v=3">
+<style>
+
+body[data-font=wanted]{--display:"Wanted Sans Variable",var(--body)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.team{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.team code{background:var(--paper);border:1px solid var(--line);padding:3px 8px;border-radius:6px;color:var(--ink)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.live i{width:8px;height:8px;border-radius:50%;background:#1aae39;box-shadow:0 0 0 4px #e2f5e6}
+.form{display:none;margin-bottom:18px}.form.on{display:block}
+.form .two{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.list{display:grid;gap:14px}
+.nt{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.nt.focus{border-color:var(--accent);box-shadow:0 0 0 3px #e8f2fc}
+.nt h3{font-family:var(--display);font-size:20px;margin:0 0 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nt .meta{font-size:12.5px;color:var(--muted)}
+.due{font:700 12px/1 var(--body);padding:5px 8px;border-radius:999px;background:#f1f0ee;color:var(--muted)}
+.due.soon{background:#fff3e8;color:#b04a00}.due.over{background:#fdecea;color:#c0392b}
+.bar{height:10px;border-radius:999px;background:#f1f0ee;overflow:hidden;margin:14px 0 8px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.cnt{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.cnt b{font-family:var(--display);font-size:22px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips span{font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:#f1f0ee;color:#8a8883}
+.chips span.y{background:#e2f5e6;color:#166b2a}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.body{white-space:pre-wrap;background:var(--soft,#f7f6f4);border-radius:12px;padding:16px;margin-top:12px;line-height:1.65;font-size:15px}
+.me{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.me select{min-width:160px}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+@media(max-width:760px){.form .two{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body data-font="wanted" style="--accent:var(--blue)">
+<header class="nav"><div class="left"><a class="home" href="index.html"><b>업무 도구 모음</b></a><span class="crumb">공지 읽음 확인판</span></div><nav><a href="index.html">← 모든 도구</a></nav></header>
+
+<section class="band">
+ <div class="wrap hero2">
+  <div>
+   <span class="eyebrow rise">팀 공유 . 누가 읽었는지 한눈에</span>
+   <h1 class="rise d1">공지 읽음 확인판</h1>
+   <p class="lead rise d2">공지를 올리고 링크를 단톡방에 보내면 각자 이름을 골라 [읽었어요]를 누릅니다. 누가 읽었고 누가 안 읽었는지 실시간으로 보이고 안 읽은 사람에게 보낼 문장도 바로 복사됩니다.</p>
+  </div>
+ </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+ <div class="top"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="live"><i></i>실시간 공유 중</span><span class="team">팀 코드 <code id="teamL"></code></span></div><button class="btn main" id="newB" type="button">+ 새 공지 쓰기</button></div>
+ <section class="panel lift form" id="form">
+  <div class="two">
+   <div class="f"><label for="ti">제목</label><input class="in" id="ti" maxlength="120" placeholder="예: 12월 보안 교육 안내"></div>
+   <div class="f"><label for="due">확인 마감일 (선택)</label><input class="in" type="date" id="due"></div>
+   <div class="f"><label for="pin">관리 비밀번호 (숫자 4자리)</label><input class="in" id="pin" inputmode="numeric" maxlength="4" placeholder="지울 때 필요해요"></div>
+  </div>
+  <div class="f"><label for="bd">내용</label><textarea class="in" id="bd" rows="5" maxlength="4000" placeholder="공지 내용을 붙여 넣으세요"></textarea></div>
+  <div class="f"><label for="mb">확인할 사람 (줄바꿈이나 쉼표로 구분)</label><textarea class="in" id="mb" rows="3" placeholder="김민지, 이도윤, 박서준"></textarea><span class="hint">팀원 명단은 이 컴퓨터에 기억해 두었다가 다음 공지에 다시 채워 드려요</span></div>
+  <div class="acts"><button class="btn main" id="post" type="button">공지 올리기</button><button class="btn" id="cancel" type="button">닫기</button><span id="fmsg" class="hint"></span></div>
+ </section>
+ <div class="list" id="list"><div class="empty">불러오는 중...</div></div>
+</div>
+</main>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>AI에게 맡기면 안 되는 이유</h2>
+  <div class="cmp">
+   <div><h3>AI 채팅에 물어보면</h3><ul><li>누가 읽었는지 기록을 남길 곳이 없음</li><li>팀원이 같은 화면을 볼 수 없음</li><li>단톡방 "1" 숫자로는 누가 안 읽었는지 모름</li></ul></div>
+   <div><h3>이 도구를 쓰면</h3><ul><li>읽음 기록이 서버에 남아 모두가 같은 화면</li><li>안 읽은 사람 이름과 마감일이 바로 보임</li><li>독촉 문장과 링크를 한 번에 복사</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer class="band foot"><div class="wrap">교육 시연용입니다. 주소 뒤에 ?team=우리팀 처럼 팀 코드를 붙이면 팀마다 따로 쓸 수 있습니다. 팀 코드를 아는 사람은 누구나 볼 수 있으니 민감한 내용은 올리지 마세요. 15초마다 새로 불러옵니다.</div></footer>
+
+<script src="assets/api.js?v=3"></script>
+<script>
+{
+
+const qs = new URLSearchParams(location.search);
+const team = (qs.get("team") || "demo").slice(0,40);
+let focusId = qs.get("n");
+$("#teamL").textContent = team;
+const toast = t => { $("#fmsg").textContent = t; };
+let N = [], R = [];
+const myName = () => store.get("nt_me_"+team, "");
+function dday(d){ if(!d) return ""; const t = new Date(); t.setHours(0,0,0,0); const x = Math.round((new Date(d+"T00:00:00") - t)/864e5); return x < 0 ? `<span class="due over">마감 지남</span>` : x === 0 ? `<span class="due soon">오늘 마감</span>` : `<span class="due ${x<=2?"soon":""}">D-${x}</span>`; }
+function linkOf(id){ const u = new URL(location.href); u.search = ""; u.searchParams.set("team", team); u.searchParams.set("n", id); return u.toString(); }
+async function load(){
+  try{
+    N = await db(`notices_public?team=eq.${encodeURIComponent(team)}&order=created_at.desc&limit=50`);
+    R = N.length ? await db(`notice_reads_public?team=eq.${encodeURIComponent(team)}&order=read_at`) : [];
+    draw();
+  }catch(e){ $("#list").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function draw(){
+  if(!N.length){ $("#list").innerHTML = `<div class="empty">아직 공지가 없어요. [+ 새 공지 쓰기]로 첫 공지를 올려 보세요</div>`; return; }
+  const open = new Set([...document.querySelectorAll(".nt[data-open]")].map(e=>e.dataset.id));
+  if(focusId) open.add(focusId);
+  $("#list").innerHTML = N.map(n => {
+    const rd = R.filter(r => r.notice_id === n.id), names = new Set(rd.map(r=>r.name));
+    const yes = n.members.filter(m => names.has(m)), no = n.members.filter(m => !names.has(m));
+    const pct = Math.round(yes.length / n.members.length * 100), isOpen = open.has(n.id);
+    const me = myName();
+    return `<article class="nt ${n.id===focusId?"focus":""}" data-id="${n.id}" ${isOpen?"data-open":""}>
+      <h3>${esc(n.title)} ${dday(n.due)}</h3><div class="meta">${new Date(n.created_at).toLocaleString("ko-KR",{month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"})} 올림</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="cnt"><span><b>${yes.length}</b> / ${n.members.length}명 읽음</span><span>${pct}%</span></div>
+      <div class="chips">${yes.map(m=>`<span class="y">${esc(m)}</span>`).join("")}${no.map(m=>`<span>${esc(m)}</span>`).join("")}</div>
+      ${isOpen ? `<div class="body">${esc(n.body || "(내용 없음)")}</div>
+        <div class="me"><select class="in" data-who>${["<option value=\"\">내 이름 고르기</option>",...n.members.map(m=>`<option ${m===me?"selected":""}>${esc(m)}</option>`)].join("")}</select><button class="btn main" data-read type="button">${me && names.has(me) ? "읽음 확인됨 ✓" : "읽었어요"}</button></div>` : ""}
+      <div class="acts"><button class="btn" data-tog type="button">${isOpen?"내용 접기":"내용 보기 . 읽음 표시"}</button><button class="btn" data-link type="button">이 공지 링크 복사</button>${no.length?`<button class="btn" data-nudge type="button">안 읽은 ${no.length}명에게 보낼 문장 복사</button>`:""}<button class="btn" data-del type="button" style="margin-left:auto">지우기</button></div>
+    </article>`;
+  }).join("");
+  document.querySelectorAll(".nt").forEach(el => {
+    const n = N.find(x => x.id === el.dataset.id);
+    el.querySelector("[data-tog]").onclick = () => { if(el.hasAttribute("data-open")){ el.removeAttribute("data-open"); if(focusId===n.id) focusId=null; } else el.setAttribute("data-open",""); draw(); };
+    el.querySelector("[data-link]").onclick = () => copy(linkOf(n.id), "링크를 복사했어요. 단톡방에 붙여 넣으세요");
+    const nd = el.querySelector("[data-nudge]"); if(nd) nd.onclick = () => { const names = new Set(R.filter(r=>r.notice_id===n.id).map(r=>r.name)); const no = n.members.filter(m=>!names.has(m)); copy(`${no.join(", ")}님 "${n.title}" 공지 확인 부탁드려요.${n.due?` (마감 ${n.due})`:""}\n${linkOf(n.id)}`, "문장을 복사했어요"); };
+    el.querySelector("[data-del]").onclick = async () => { const p = prompt("이 공지를 지울까요? 올릴 때 정한 비밀번호 4자리를 넣어 주세요"); if(!p) return; try{ await db("rpc/delete_notice",{method:"POST",body:JSON.stringify({p_id:n.id,p_pin:p})}); await load(); }catch(e){ alert(e.message); } };
+    const rb = el.querySelector("[data-read]"); if(rb) rb.onclick = async () => { const who = el.querySelector("[data-who]").value; if(!who){ alert("내 이름을 골라 주세요"); return; } store.set("nt_me_"+team, who); try{ await db("rpc/mark_notice_read",{method:"POST",body:JSON.stringify({p_id:n.id,p_name:who})}); await load(); }catch(e){ alert(e.message); } };
+  });
+}
+async function copy(t, ok){ try{ await navigator.clipboard.writeText(t); alert(ok); }catch(e){ prompt("복사가 안 되면 아래를 길게 눌러 복사하세요", t); } }
+$("#newB").onclick = () => { $("#form").classList.toggle("on"); $("#mb").value = $("#mb").value || store.get("nt_members_"+team, ""); $("#ti").focus(); };
+$("#cancel").onclick = () => $("#form").classList.remove("on");
+$("#post").onclick = async () => {
+  const m = $("#mb").value.split(/[\n,]/).map(s=>s.trim()).filter(Boolean);
+  if(!$("#ti").value.trim()) return toast("제목을 넣어 주세요");
+  if(!m.length) return toast("확인할 사람을 한 명 이상 넣어 주세요");
+  if(!/^\d{4}$/.test($("#pin").value)) return toast("비밀번호는 숫자 4자리예요");
+  $("#post").disabled = true;
+  try{
+    const id = await db("rpc/post_notice",{method:"POST",body:JSON.stringify({p_team:team,p_title:$("#ti").value.trim(),p_body:$("#bd").value,p_members:m,p_due:$("#due").value||null,p_pin:$("#pin").value})});
+    store.set("nt_members_"+team, m.join(", "));
+    ["#ti","#bd","#due","#pin"].forEach(s=>$(s).value=""); $("#form").classList.remove("on"); toast("");
+    focusId = id; await load();
+    copy(linkOf(id), "공지를 올렸어요. 이 공지 링크를 복사했으니 단톡방에 붙여 넣으세요");
+  }catch(e){ toast(e.message); }
+  $("#post").disabled = false;
+};
+load(); setInterval(load, 15000);
+
+}
+</script>
+</body>
+</html>
