@@ -188,10 +188,19 @@ function scan(v,cnt){
  if(!out.includes('\u0001'))return out;
  return /^[\s\u0001]*$/.test(out)?'':out.replace(/\u0001/g,'[삭제]');
 }
-function guess(h){
+const SURN='김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사부가복태목형피두감음빈동온호범좌팽승간상갈단견당화창';
+function looksName(v){const s=String(v).trim();return /^[가-힣]{2,4}$/.test(s)&&SURN.includes(s[0])}
+function looksAddr(v){return /^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충청|충북|충남|전라|전북|전남|경상|경북|경남|제주)\S*\s+\S+(시|군|구)(\s|$)/.test(String(v).trim())}
+function guess(h,vals){
  h=String(h||'');
- if(/이름|성명|성함|고객명|담당자|보호자|^name$/i.test(h))return 'name';
+ if(/이름|성명|성함|고객명|담당자|담당$|보호자|민원인|신청인|신청자|작성자|요청자|수령인|수취인|예금주|대표자|직원명|사원명|학생명|회원명|환자명|참가자|참석자|^name$/i.test(h))return 'name';
  if(/주소|거주지|address/i.test(h))return 'addr';
+ const v=(vals||[]).map(x=>String(x??'').trim()).filter(Boolean).slice(0,60);
+ if(v.length>=2){
+  const nm=v.filter(looksName).length,uniq=new Set(v).size/v.length;
+  if(nm/v.length>=.7&&uniq>=.6)return 'name';
+  if(v.filter(looksAddr).length/v.length>=.6)return 'addr';
+ }
  return 'auto';
 }
 function run(){
@@ -249,7 +258,7 @@ function render(){
 }
 function load(name,sheets,isSample){
  st.file=name;st.cur=0;
- st.sheets=sheets.map(s=>({...s,cols:(s.rows[0]||[]).map(guess)}));
+ st.sheets=sheets.map(s=>{const w=Math.max(0,...s.rows.slice(0,61).map(r=>r.length));return {...s,cols:Array.from({length:w},(_,c)=>guess((s.rows[0]||[])[c],s.rows.slice(1).map(r=>r[c])))}});
  $('#fileName').hidden=false;
  $('#fileName').innerHTML=`열린 파일 <b>${esc(name)}</b>${isSample?'<span class="sample-tag">(실제 사람이 아닌 가상 데이터)</span>':''}`;
  ['#ctrl','#work','#out'].forEach(s=>$(s).hidden=false);
